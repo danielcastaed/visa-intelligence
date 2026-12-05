@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecciones emisores Colombia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: competitive intelligence for Visa Colombia BD, newspaper-graphics restraint
+   IDEA a market-share ledger: today's standings, a year-by-year heat table that runs into the future, and a scenario sheet
+   PICTURE the projected heatmap (issuer × year) and the live Visa vs Mastercard share path
+   COLOUR Visa design system: white ground, Visa blue leads and fills the heat scale, gold for fintech, grey for Mastercard
+   TYPE Open Sans, weights for hierarchy
+   LAYOUT blue title strip with product switch; then three full-width sections; tables scroll sideways on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1230);--ink:light-dark(#111111,#eef1fb);--sub:light-dark(#4a4a4a,#b9c0d8);--line:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));--panel:light-dark(#f5f6fa,#131b3f);--visa:light-dark(#1434CB,#7690ff);--mc:light-dark(#7d7d7d,#a9a9a9);--oth:light-dark(#d2d2d2,#4a4f66);--gold:#FCC015;--alert:light-dark(#AD2929,#ff8a8a);--up:light-dark(#2C6849,#7fd4a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans","Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.2vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(22px,2.4vw,28px);font-weight:700}
+.lede{color:var(--sub);font-size:14px;margin:6px 0 14px;max-width:80ch}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:380px}
+@media(min-width:861px){#fig{min-height:560px}}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:inherit}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:#1434CB;color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.strip h1{font-size:clamp(28px,3.4vw,44px);font-weight:700}
+.strip p{margin:8px 0 0;color:#dfe5ff;font-size:15px}
+.strip a{color:#fff}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;color:#fff;font-weight:600;font-size:15px;padding:10px 16px;min-height:44px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1434CB}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:rgba(255,255,255,.1);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,30px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:#dfe5ff}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band strip">
+<div class="wrap">
+<div>
+<h1 id="h1">Posiciones de mercado y proyección a 2031</h1>
+<p id="sub"></p>
+</div>
+<div class="seg" role="group" aria-label="Producto" id="prod">
+<button type="button" data-p="t" aria-pressed="true">Total</button><button type="button" data-p="c" aria-pressed="false">Crédito</button><button type="button" data-p="d" aria-pressed="false">Débito</button>
+</div>
+</div>
+<div class="wrap kpis" id="kpis"></div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-bottom:10px;font-size:14px}
+.tools label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--visa)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--sub);font-weight:600;font-size:13px}
+td.l,th.l{text-align:left}
+td.nm{font-weight:600;white-space:normal;min-width:9em}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel);color:var(--sub)}
+.chip.B{color:var(--visa)}.chip.F{color:#7a5b00;background:color-mix(in srgb,var(--gold) 30%,transparent)}
+.sh{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.sh i{display:block;height:10px;background:var(--visa);border-radius:2px}
+.mix{display:flex;width:120px;height:12px;border-radius:3px;overflow:hidden;background:var(--panel);margin-left:auto}
+.mix span{height:100%}
+.up{color:var(--up)}.dn{color:var(--alert)}
+details summary{cursor:pointer;color:var(--visa);font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
+</style>
+<section class="band" id="posiciones">
+<div class="wrap">
+<h2 id="t1">Peso de cada emisor en el mercado</h2>
+<p class="lede">Facturación (compras nacionales + exterior) de los últimos 12 meses. Δ = cambio de participación frente a los 12 meses anteriores. La mezcla de red muestra Visa (azul), Mastercard (gris) y otras (claro).</p>
+<div class="tools"><label><input type="checkbox" id="joinNequi"> Sumar Nequi a Bancolombia (grupo Cibest)</label></div>
+<div class="scroll"><table id="tpos"></table></div>
+<details id="morepos"><summary>Ver emisores pequeños</summary><div class="scroll"><table id="tpos2"></table></div></details>
+</div>
+</section>
+
+<style>
+.heat td.c{padding:0;border-bottom:2px solid var(--bg)}
+.heat td.c div{padding:9px 6px;min-width:3.6em;text-align:center;font-size:13px}
+.heat th.p,.heat td.p div{font-style:italic}
+.heat th.p{color:var(--visa)}
+.heat td.sep{border-left:3px solid var(--gold)}
+.ctlrow{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:4px 0 12px;font-size:14px}
+.ctlrow .sl{flex:1 1 260px;max-width:420px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.sl output{font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--visa);margin:0}
+.notes{font-size:13px;color:var(--sub);margin-top:10px}
+</style>
+<section class="band" id="heatmap" style="background:var(--panel)">
+<div class="wrap">
+<h2 id="t2">Heatmap de participación, histórico y proyectado</h2>
+<p class="lede">Cada emisor arranca con su crecimiento reciente (últimos 3 meses contra el mismo periodo del año anterior) y converge cada año hacia el ritmo del mercado. Columnas en cursiva, a la derecha de la línea dorada: proyección.</p>
+<div class="ctlrow">
+<div class="sl"><label for="conv">Velocidad de convergencia al mercado <output id="o_conv"></output></label><input type="range" id="conv" min="0.2" max="0.9" step="0.05" value="0.6"></div>
+<span class="notes" id="mktg"></span>
+</div>
+<div class="scroll"><table class="heat" id="theat"></table></div>
+<div class="notes" id="hnotes"></div>
+</div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:28px;align-items:start}
+.ctl{background:var(--panel);border-radius:12px;padding:18px}
+.ctl h3{font-size:16px;font-weight:700}
+.ctl .grp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ctl .grp h4{margin:0 0 4px;font-size:13px;color:var(--sub)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pre button{font-weight:600;font-size:14px;padding:10px 12px;min-height:44px;border-radius:999px;border:1.5px solid var(--visa);background:transparent;color:var(--visa);cursor:pointer}
+.pre button[aria-pressed=true]{background:var(--visa);color:#fff}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:12px}
+.sk div{background:var(--panel);border-radius:10px;padding:10px 12px}
+.sk b{display:block;font-size:clamp(20px,2.2vw,26px);white-space:nowrap}
+.sk span{font-size:13px;color:var(--sub)}
+.sk .v b{color:var(--visa)}.sk .w b{color:var(--alert)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+</style>
+<section class="band" id="escenarios">
+<div class="wrap">
+<h2 id="t3">Escenarios: Visa vs Mastercard a 2031</h2>
+<p class="lede">Proyección por grupo de emisores: bancos, retail (Falabella, Tuya, Serfinanza), Nequi y el resto de pequeños y fintech (Nu, Lulo, Bold, cooperativas…). Mueve los supuestos y todo se recalcula.</p>
+<div class="main">
+<aside class="ctl" aria-label="Supuestos de escenario">
+<h3>Escenarios</h3>
+<div class="pre" id="presets"></div>
+<div class="grp"><h4>Fintech sin Nequi (Nu, Lulo, Bold…)</h4>
+<div class="sl"><label for="gF0">Crecimiento primer año <output id="o_gF0"></output></label><input type="range" id="gF0" min="5" max="80" step="1"></div>
+<div class="sl"><label for="gF1">Crecimiento año 5 <output id="o_gF1"></output></label><input type="range" id="gF1" min="0" max="40" step="1"></div>
+<div class="sl"><label for="vF">Visa en crédito fintech, año 5 <output id="o_vF"></output></label><input type="range" id="vF" min="0" max="50" step="1"></div>
+<div class="sl"><label for="vFd">Visa en débito fintech, año 5 <output id="o_vFd"></output></label><input type="range" id="vFd" min="0" max="80" step="1"></div>
+</div>
+<div class="grp"><h4>Nequi (débito, 100% Visa)</h4>
+<div class="sl"><label for="n0">Crecimiento primer año <output id="o_n0"></output></label><input type="range" id="n0" min="0" max="80" step="1"></div>
+<div class="sl"><label for="n1">Crecimiento año 5 <output id="o_n1"></output></label><input type="range" id="n1" min="0" max="40" step="1"></div>
+</div>
+<div class="grp"><h4>Bancos</h4>
+<div class="sl"><label for="gB">Crecimiento crédito <output id="o_gB"></output></label><input type="range" id="gB" min="3" max="18" step="0.5"></div>
+<div class="sl"><label for="dB">Cambio Visa crédito a año 5 <output id="o_dB"></output></label><input type="range" id="dB" min="-8" max="5" step="0.5"></div>
+<div class="sl"><label for="gBd">Crecimiento débito <output id="o_gBd"></output></label><input type="range" id="gBd" min="3" max="15" step="0.5"></div>
+<div class="sl"><label for="dBd">Cambio Visa débito a año 5 <output id="o_dBd"></output></label><input type="range" id="dBd" min="-8" max="8" step="0.5"></div>
+</div>
+<div class="grp"><h4>Retail</h4>
+<div class="sl"><label for="gR">Crecimiento crédito <output id="o_gR"></output></label><input type="range" id="gR" min="-5" max="12" step="0.5"></div>
+</div>
+</aside>
+<div class="out">
+<div class="sk" id="skpi"></div>
+<h3 id="ct" style="font-size:18px;font-weight:700"></h3>
+<div class="fig" id="fig"><svg id="sv" role="img" aria-label="Participación de Visa y Mastercard, histórica y proyectada"></svg></div>
+<div class="legend"><span><i style="background:var(--visa)"></i>Visa</span><span><i style="background:var(--mc)"></i>Mastercard</span><span><i style="background:var(--gold)"></i>Peso de fintech + Nequi</span></div>
+</div>
+</div>
+<div class="notes" id="snotes"></div>
+</div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap notes">
+Fuente: SFC, "Tarjetas de crédito y débito" (datos.gov.co), procesado en el <a href="index.html" style="color:var(--visa)">dashboard Visa Intelligence</a>. Débito repartido por franquicia con el supuesto de intercambio (TII); Nequi separado de Bancolombia. Cifras nominales; las proyecciones son aritmética de tendencias con los supuestos visibles, no un pronóstico. Se regenera con cada corte mensual.
+</div></footer>
+
+<script>
+{
+const D=/*__DATA__*/null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const asofTxt=MES[+D.asof.slice(5)-1]+"-"+D.asof.slice(0,4);
+const Y=D.years, NY=Y.length, Y0=Y[NY-1], YP=[1,2,3,4,5].map(i=>Y0+i), GN={B:"Banco",R:"Retail",F:"Fintech / pequeño"};
+const S={p:"t",join:false,conv:0.6};
+const num=(x,d=1)=>x.toFixed(d).replace(".",",");
+const pct=(x,d=1)=>num(x*100,d)+"%";
+const ppf=x=>{const r=Math.round(x*1000)/10;return (r>0?"+":r<0?"−":"")+num(Math.abs(r))+" pp"};
+const money=bn=>bn>=1000?num(bn/1000,1)+" T":num(bn,0)+" mm";
+const sum3=a=>a[0]+a[1]+(a[2]||0);
+// issuer value for product p at year index k, as [V,M,O]
+function val(it,p,k){const c=it.c[k]||[0,0,0], d=it.d[k]||[0,0,0];if(p==="c")return c.slice();if(p==="d")return [d[0],d[1],d[2]||0];return [c[0]+d[0],c[1]+d[1],c[2]+(d[2]||0)]}
+function growth(it,p){const g=p==="c"?it.cg:p==="d"?it.dg:null;if(p!=="t")return g;const wc=sum3(val(it,"c",NY-1)),wd=sum3(val(it,"d",NY-1));const gc=it.cg??0,gd=it.dg??0;return wc+wd?(gc*wc+gd*wd)/(wc+wd):null}
+function issuers(){
+  let L=D.issuers.map(i=>Object.assign({},i));
+  if(S.join){const b=L.find(i=>i.raw==="BANCOLOMBIA S.A."),n=L.find(i=>i.raw==="NEQUI (Bancolombia)");
+    if(b&&n){const m={name:"Bancolombia + Nequi",g:"B",raw:"CIBEST",c:b.c.map((r,k)=>r.map((x,j)=>x+((n.c[k]||[0,0,0])[j]||0))),d:b.d.map((r,k)=>r.map((x,j)=>x+((n.d[k]||[0,0,0])[j]||0)))};
+      const w=(a,b2,p)=>{const x=sum3(val(b,p,NY-1)),y=sum3(val(n,p,NY-1));return x+y?((a??0)*x+(b2??0)*y)/(x+y):null};
+      m.cg=b.cg;m.dg=w(b.dg,n.dg,"d");m.ck=b.ck;m.dk=b.dk+n.dk;L=L.filter(i=>i!==b&&i!==n);L.push(m)}}
+  return L;
+}
+function setProd(p){S.p=p;for(const b of $("prod").children)b.setAttribute("aria-pressed",b.dataset.p===p);render()}
+$("prod").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setProd(b.dataset.p)});
+$("joinNequi").addEventListener("change",e=>{S.join=e.target.checked;render()});
+$("conv").addEventListener("input",e=>{S.conv=+e.target.value;render()});
+const PN={t:"total (crédito + débito)",c:"crédito",d:"débito"};
+
+function renderPos(L){
+  const p=S.p, tot=L.reduce((a,i)=>a+sum3(val(i,p,NY-1)),0), totP=L.reduce((a,i)=>a+sum3(val(i,p,NY-2)),0);
+  const rows=L.map(i=>{const v=val(i,p,NY-1),t=sum3(v),pv=sum3(val(i,p,NY-2));return {i,v,t,sh:t/tot,d:t/tot-(totP?pv/totP:0),g:growth(i,p)}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t);
+  const max=rows[0]?rows[0].sh:1;
+  const head=`<tr><th class="l">#</th><th class="l">Emisor</th><th class="l">Grupo</th><th>Participación</th><th>Δ a/a</th><th>Facturación 12m</th><th>Visa / MC / otras</th><th>Crec. 3m a/a</th></tr>`;
+  const tr=(r,k)=>{const gtxt=r.g==null?"–":(r.g>=0?"+":"−")+num(Math.abs(r.g*100),0)+"%";return `<tr><td class="l">${k+1}</td><td class="l nm">${esc(r.i.name)}</td><td class="l"><span class="chip ${r.i.g}">${GN[r.i.g]}</span></td><td><div class="sh"><i style="width:${(r.sh/max*90).toFixed(1)}px"></i>${pct(r.sh)}</div></td><td class="${r.d>0.0005?'up':r.d<-0.0005?'dn':''}">${ppf(r.d)}</td><td>${money(r.t)}</td><td><div class="mix"><span style="width:${(r.v[0]/r.t*100).toFixed(1)}%;background:var(--visa)"></span><span style="width:${(r.v[1]/r.t*100).toFixed(1)}%;background:var(--mc)"></span><span style="flex:1;background:var(--oth)"></span></div></td><td class="${r.g>0.15?'up':r.g<0?'dn':''}">${gtxt}</td></tr>`};
+  const big=rows.filter(r=>r.sh>=0.003), small=rows.filter(r=>r.sh<0.003);
+  $("tpos").innerHTML=head+big.map(tr).join("");
+  $("tpos2").innerHTML=head+small.map((r,k)=>tr(r,k+big.length)).join("");
+  $("morepos").hidden=!small.length;
+  $("t1").textContent=`Peso de cada emisor en el mercado ${PN[p]}`;
+  return rows;
+}
+function project(L,p){ // returns {name:[shares by year...hist+proj]}, projected totals
+  const g0=L.map(i=>{const g=growth(i,p);return g==null?null:Math.max(-0.6,Math.min(1.0,g))});
+  const mk=p==="c"?D.mkt.c:p==="d"?D.mkt.d:(()=>{const wc=L.reduce((a,i)=>a+sum3(val(i,"c",NY-1)),0),wd=L.reduce((a,i)=>a+sum3(val(i,"d",NY-1)),0);return (D.mkt.c*wc+D.mkt.d*wd)/(wc+wd)})();
+  const lv=L.map(i=>sum3(val(i,p,NY-1)));
+  const proj=L.map((i,k)=>{let x=lv[k];const g=g0[k]??mk;return YP.map((y,t)=>{x*=1+mk+(g-mk)*Math.pow(S.conv,t+1);return x})});
+  return {proj,mk};
+}
+function heatColor(s){const a=Math.min(1,Math.sqrt(s/0.5));return `background:color-mix(in srgb,var(--visa) ${(a*100).toFixed(0)}%,transparent);color:${a>0.45?"#fff":"var(--ink)"}`}
+function renderHeat(L,rows){
+  const p=S.p,{proj,mk}=project(L,p);
+  const hist=Y.map((y,k)=>L.map(i=>sum3(val(i,p,k)))), ht=hist.map(a=>a.reduce((x,y)=>x+y,0));
+  const pt=YP.map((y,t)=>proj.reduce((a,r)=>a+r[t],0));
+  const order=rows.slice(0,14).map(r=>L.indexOf(r.i)); const rest=L.map((_,k)=>k).filter(k=>!order.includes(k));
+  const line=(name,ks)=>{const h=Y.map((y,k)=>ks.reduce((a,j)=>a+hist[k][j],0)/ht[k]);const q=YP.map((y,t)=>ks.reduce((a,j)=>a+proj[j][t],0)/pt[t]);return {name,h,q}};
+  const R=[...order.map(k=>line(L[k].name,[k])),line("Resto",rest)];
+  const yrs=Y.filter(y=>y>=Y0-6);const off=Y.indexOf(yrs[0]);
+  let h=`<tr><th class="l">Emisor</th>${yrs.map(y=>`<th>${y}</th>`).join("")}${YP.map((y,t)=>`<th class="p${t?'':' sep'}">${y}p</th>`).join("")}<th>Δ ${Y0}→${YP[4]}</th></tr>`;
+  h+=R.map(r=>{const dd=r.q[4]-r.h[NY-1];return `<tr><td class="l nm">${esc(r.name)}</td>${r.h.slice(off).map(s=>`<td class="c"><div style="${heatColor(s)}">${s>=0.0005?num(s*100):"–"}</div></td>`).join("")}${r.q.map((s,t)=>`<td class="c p${t?'':' sep'}"><div style="${heatColor(s)}">${num(s*100)}</div></td>`).join("")}<td class="${dd>0.002?'up':dd<-0.002?'dn':''}">${ppf(dd)}</td></tr>`}).join("");
+  $("theat").innerHTML=h;
+  $("o_conv").textContent=S.conv<=0.4?"rápida":S.conv>=0.75?"lenta":"media";
+  $("mktg").textContent=`Crecimiento reciente del mercado ${PN[p]}: ${(mk>=0?"+":"")+num(mk*100)}% a/a. Ventanas de 12 meses a ${asofTxt}.`;
+  $("t2").textContent=`Heatmap de participación ${PN[p]}, histórico y proyectado`;
+  $("hnotes").innerHTML=["Quiebres de reporte que mueven cifras entre emisores: Nequi separado de Bancolombia desde 2025 y reportando directo desde sep-2026 (usa “Sumar Nequi a Bancolombia” para verlos juntos); reclasificación de compras a retiros de Caja Social en nov-2022; Nu entra a los datos de la SFC en nov-2024.",...D.notas].map(esc).join("<br>");
+}
+// ── Escenarios ──
+const PRE={A:{n:"Nada cambia",vF:null,dB:0,dBd:-2.5},B:{n:"Revolut + fintech Visa",vF:15,dB:0,dBd:-2.5},C:{n:"Visa gana fintech",vF:30,dB:0,dBd:-2.5},D:{n:"B + bancos se inclinan a MC",vF:15,dB:-3,dBd:-4}};
+const KS=["gF0","gF1","vF","vFd","n0","n1","gB","dB","gBd","dBd","gR"];
+const FM={dB:v=>(v>0?"+":"")+v+" pp",dBd:v=>(v>0?"+":"")+v+" pp"};
+const P={}; let cur="A";
+function groupBase(){ // per product: groups B,R,N,F -> [V,M,O] at last year and history arrays
+  const gid=i=>i.raw==="NEQUI (Bancolombia)"?"N":i.g;
+  const out={};for(const p of ["c","d"]){out[p]=Y.map((y,k)=>{const o={B:[0,0,0],R:[0,0,0],N:[0,0,0],F:[0,0,0]};for(const i of D.issuers){const v=val(i,p,k),g=gid(i);for(let j=0;j<3;j++)o[g][j]+=v[j]}return o})}
+  return out;
+}
+const GB=groupBase();
+const lastB=GB.c[NY-1], lastD=GB.d[NY-1];
+const shareV=a=>sum3(a)?a[0]/sum3(a):0;
+const ngD=(()=>{const n=D.issuers.find(i=>i.raw==="NEQUI (Bancolombia)");return n&&n.dg!=null?Math.round(Math.max(0,Math.min(0.8,n.dg))*100):40})();
+const DEF={gF0:40,gF1:15,vF:Math.round(shareV(lastB.F)*100),vFd:Math.round(shareV(lastD.F)*100),n0:Math.min(60,ngD),n1:Math.min(15,Math.min(60,ngD)),gB:11,dB:0,gBd:8,dBd:-2.5,gR:3};
+function presetVals(k){const o=Object.assign({},DEF);const q=PRE[k];if(q.vF!=null){o.vF=q.vF;o.vFd=Math.min(80,DEF.vFd+Math.round((q.vF-DEF.vF)/2))}o.dB=q.dB;o.dBd=q.dBd;return o}
+function setP(o){for(const k of KS){P[k]=o[k];$(k).value=o[k];$("o_"+k).textContent=FM[k]?FM[k](o[k]):o[k]+"%"}}
+function scen(){
+  const res={c:[],d:[]};
+  for(const p of ["c","d"]){const b=GB[p][NY-1];const T={},V={},M={};for(const g of ["B","R","N","F"]){T[g]=sum3(b[g]);V[g]=T[g]?b[g][0]/T[g]:0;M[g]=T[g]?b[g][1]/T[g]:0}
+    let tb=T.B,tr=T.R,tn=T.N,tf=T.F;
+    YP.forEach((y,t)=>{const f=(t+1)/5,gF=(P.gF0+(P.gF1-P.gF0)*t/4)/100,gN=(P.n0+(P.n1-P.n0)*t/4)/100;
+      tb*=1+(p==="c"?P.gB:P.gBd)/100;tr*=1+(p==="c"?P.gR:10)/100;tf*=1+gF;tn*=1+gN;
+      const db=(p==="c"?P.dB:P.dBd)/100*f,vb=V.B+db,mb=M.B-db,vt=(p==="c"?P.vF:P.vFd)/100,vf=V.F+(vt-V.F)*f;
+      res[p].push({B:[tb*vb,tb*mb,tb*Math.max(0,1-vb-mb)],R:[tr*V.R,tr*M.R,tr*(1-V.R-M.R)],N:[tn*V.N,tn*M.N,tn*(1-V.N-M.N)],F:[tf*vf,tf*(1-vf),0]})})}
+  return res;
+}
+function sh(o){let v=0,m=0,t=0,f=0;for(const g of ["B","R","N","F"]){v+=o[g][0];m+=o[g][1];const s=sum3(o[g]);t+=s;if(g==="N"||g==="F")f+=s}return {v:v/t,m:m/t,f:f/t}}
+function comb(a,b){const o={};for(const g of ["B","R","N","F"])o[g]=a[g].map((x,j)=>x+b[g][j]);return o}
+function renderScen(){
+  const R=scen(),p=S.p;
+  const at=(k,proj)=>{if(!proj){return p==="t"?comb(GB.c[k],GB.d[k]):GB[p][k]}return p==="t"?comb(R.c[k],R.d[k]):R[p][k]};
+  const ser=[...Y.map((y,k)=>({y,...sh(at(k,false))})),...YP.map((y,t)=>({y,...sh(at(t,true))}))];
+  const s=$("sv"),W=s.clientWidth,H=s.clientHeight;
+  if(W){const nar=W<520,L=nar?34:44,Rm=nar?62:92,T=16,B=32,y0=Y[0],y1=YP[4];
+    const x=y=>L+(W-L-Rm)*(y-y0)/(y1-y0), hi=p==="d"?90:70, yv=v=>T+(H-T-B)*(1-v*100/hi);
+    let g="";for(let v=0;v<=hi;v+=10)g+=`<line x1="${L}" x2="${W-Rm}" y1="${yv(v/100)}" y2="${yv(v/100)}" stroke="var(--line)"/><text x="${L-8}" y="${yv(v/100)+5}" text-anchor="end" font-size="13" fill="var(--sub)">${v}%</text>`;
+    ser.forEach(q=>{if(nar&&q.y%2)return;g+=`<text x="${x(q.y)}" y="${H-9}" text-anchor="middle" font-size="13" fill="${q.y>Y0?'var(--visa)':'var(--sub)'}">${nar?"'"+String(q.y).slice(2):q.y}</text>`});
+    g+=`<rect x="${x(Y0)}" y="${T}" width="${W-Rm-x(Y0)}" height="${H-T-B}" fill="var(--panel)" opacity=".7"/><text x="${x(Y0)+6}" y="${T+16}" font-size="13" fill="var(--sub)">proyección</text>`;
+    const pth=(k,a,b)=>ser.filter(q=>q.y>=a&&q.y<=b).map((q,i)=>(i?"L":"M")+x(q.y).toFixed(1)+","+yv(q[k]).toFixed(1)).join("");
+    g+=`<path d="${pth("f",y0,y1)}" fill="none" stroke="var(--gold)" stroke-width="3"/>`;
+    for(const [k,c] of [["m","var(--mc)"],["v","var(--visa)"]])g+=`<path d="${pth(k,y0,Y0)}" fill="none" stroke="${c}" stroke-width="3.5"/><path d="${pth(k,Y0,y1)}" fill="none" stroke="${c}" stroke-width="3.5" stroke-dasharray="7 6"/>`;
+    const e=ser[ser.length-1],lv=yv(e.v),lm=yv(e.m),gp=Math.abs(lv-lm)<22?(lv<=lm?-11:11):0;
+    g+=`<text x="${W-Rm+8}" y="${lv+5-gp}" font-size="14" font-weight="700" fill="var(--visa)">Visa ${pct(e.v)}</text><text x="${W-Rm+8}" y="${lm+5+gp}" font-size="14" font-weight="700" fill="var(--mc)">MC ${pct(e.m)}</text><text x="${W-Rm+8}" y="${yv(e.f)+5}" font-size="13" fill="var(--sub)">fintech ${Math.round(e.f*100)}%</text>`;
+    const cr=p==="c"?ser.find(q=>q.y>Y0&&q.m>q.v):null;
+    if(cr)g+=`<circle cx="${x(cr.y)}" cy="${yv(cr.m)}" r="7" fill="none" stroke="var(--alert)" stroke-width="2.5"/><text x="${x(cr.y)}" y="${yv(cr.m)+26}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--alert)">MC pasa a Visa</text>`;
+    s.innerHTML=g;}
+  const a=ser[NY-1],z=ser[ser.length-1],cc=[...Y.map((y,k)=>({y,...sh(GB.c[k])})),...YP.map((y,t)=>({y,...sh(R.c[t])}))].find(q=>q.y>Y0&&q.m>q.v);
+  const nq=R.d[4].N, nqs=sum3(nq)/sum3(Object.values(R.d[4]).reduce((x,y)=>x.map((u,j)=>u+y[j])));
+  $("skpi").innerHTML=[["v",pct(z.v),`Visa ${PN[p]} ${YP[4]} (${ppf(z.v-a.v)})`],["",pct(z.m),`Mastercard ${YP[4]} (${ppf(z.m-a.m)})`],[cc?"w":"v",cc?String(cc.y):"No ocurre",cc?"Año en que MC pasa a Visa en crédito":"MC no pasa a Visa en crédito"],["v",pct(nqs),`Peso de Nequi en el débito ${YP[4]}`]].map(k=>`<div class="${k[0]}"><b>${k[1]}</b><span>${esc(k[2])}</span></div>`).join("");
+  $("ct").textContent=`Participación en la facturación ${PN[p]}, ${Y[0]}–${YP[4]}`;
+  return {cc,z,a};
+}
+$("presets").innerHTML=Object.entries(PRE).map(([k,q])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${k}. ${esc(q.n)}</button>`).join("");
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k;for(const x of $("presets").children)x.setAttribute("aria-pressed",x.dataset.k===cur);setP(presetVals(cur));render()});
+for(const k of KS)$(k).addEventListener("input",e=>{P[k]=+e.target.value;$("o_"+k).textContent=FM[k]?FM[k](P[k]):P[k]+"%";cur=null;for(const x of $("presets").children)x.setAttribute("aria-pressed","false");render()});
+$("snotes").textContent=`Base: últimos 12 meses a ${asofTxt}. El crecimiento de fintech y de Nequi baja en línea recta del primer al quinto año; la participación de Visa dentro de cada grupo se mueve en línea recta hasta el valor del año 5. Retail se mantiene con su mezcla actual (casi 100% Mastercard). Nequi arranca con su crecimiento reciente (${ngD}%, tope 60%).`;
+
+function render(){
+  const L=issuers(), rows=renderPos(L);
+  renderHeat(L,rows);
+  const sc=renderScen();
+  const p=S.p, tot=rows.reduce((a,r)=>a+r.t,0), vis=rows.reduce((a,r)=>a+r.v[0],0), top3=rows.slice(0,3).reduce((a,r)=>a+r.sh,0);
+  const fast=rows.filter(r=>r.sh>=0.01&&r.g!=null).sort((a,b)=>b.g-a.g)[0];
+  $("kpis").innerHTML=[[pct(vis/tot),`Visa en el mercado ${PN[p]}`],[pct(rows[0].sh),`${rows[0].i.name}, el emisor #1`],[pct(top3),"Concentración de los 3 primeros"],[fast?(fast.g>=0?"+":"")+num(fast.g*100,0)+"%":"–",fast?`${fast.i.name}, el que más crece (3m a/a)`:""]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("");
+  $("sub").textContent=`Facturación con tarjeta en Colombia por emisor, 12 meses a ${asofTxt}. ${sc.cc?`En el escenario elegido, Mastercard pasa a Visa en crédito en ${sc.cc.y}.`:`En el escenario elegido, Visa mantiene el liderazgo en crédito hasta ${YP[4]}.`}`;
+}
+setP(presetVals("A"));
+const ro=new ResizeObserver(()=>renderScen());ro.observe($("fig"));
+render();
+}
+</script>
+</body>
+</html>
