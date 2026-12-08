@@ -141,6 +141,9 @@ button.tab:disabled:hover{border-color:var(--border)}
 .leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
 .mini-tip{position:fixed;pointer-events:none;background:#101828;color:#fff;font-size:11px;font-weight:600;padding:5px 9px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,0.2);opacity:0;transition:opacity .08s;z-index:50;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px))}
 .mini-tip.show{opacity:1}
+.hm-bank{cursor:pointer}
+.hm-bank:hover{color:var(--visa) !important;text-decoration:underline;text-underline-offset:2px}
+#heatmap-container tr:hover td.hm-bank{color:var(--visa) !important}
 #ytd-note:not(:empty)::before{content:" · "}
 #ytd-note{cursor:help}
 .trm{display:none;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
@@ -522,7 +525,7 @@ button.tab:disabled:hover{border-color:var(--border)}
     <div class="card-title" style="margin-bottom:0">Mapa de Calor</div>
     <button id="heatmap-toggle" onclick="toggleHeatmap()" style="font-size:10px;color:var(--visa);background:none;border:none;cursor:pointer;padding:0;font-weight:600;white-space:nowrap">↓ Ver top 25</button>
   </div>
-  <div class="card-sub">Cifra grande: Δ pp YoY · cifra pequeña: participación del banco · verde = ganó · rojo = perdió · Top 10 + Otros agrupados · "Ver top 25" para desagregar<span class="tk" id="tk-heat"></span></div>
+  <div class="card-sub">Cifra grande: Δ pp YoY · cifra pequeña: participación del banco · verde = ganó · rojo = perdió · clic en un banco filtra el dashboard · clic en un año ordena · "Ver top 25" para desagregar<span class="tk" id="tk-heat"></span></div>
   <div id="heatmap-franq-tabs" style="display:flex;gap:4px;margin-bottom:10px">
     <button class="tab active" onclick="setHeatmapFranq('TOTAL',this)">Total mercado</button>
     <button class="tab" onclick="setHeatmapFranq('VISA',this)">Visa</button>
@@ -987,6 +990,24 @@ let ALL_F = ALL_F_CRED;
 let currentView = "anual";
 let heatmapFranq = "TOTAL";
 let heatmapShowAll = false;
+let heatmapSort = null, heatmapSortDir = -1;   // orden por columna del mapa de calor
+function hmSort(p) {
+  if (heatmapSort !== p) { heatmapSort = p; heatmapSortDir = -1; }
+  else if (heatmapSortDir === -1) heatmapSortDir = 1;
+  else heatmapSort = null;
+  renderHeatmap(filtered());
+}
+function hmFilterBank(enc) {
+  const raw = decodeURIComponent(enc);
+  const drop = document.getElementById("msel-banco-drop"); if (!drop) return;
+  let found = false;
+  drop.querySelectorAll("#msel-banco-items input[type=checkbox]").forEach(cb => { const on = cb.value.replace(/&quot;/g, '"') === raw; cb.checked = on; if (on) found = true; });
+  if (!found) return;
+  document.getElementById("msel-banco-all").checked = false;
+  mselUpdateBtn("banco");
+  renderAll();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
 let cohortFranq  = "TOTAL";
 let cohortYoyMax = Infinity; // slider threshold — Infinity = no filter
 
@@ -3069,12 +3090,14 @@ function renderHeatmap(rows) {
   const rowsBanco = ytdCut(bs_hm ? RAW.filter(r=>bs_hm.includes(r.ENTIDAD)) : RAW, currentView);
 
   // Build per-bank per-period aggregated by year or month
-  const allData = {}, mktByMonth = {};
+  const allData = {}, mktByMonth = {}, HM_SPLIT = {};
   const isTotalHeat = heatmapFranq === "TOTAL";
   for (const r of rowsBanco) {
     if (!ALL_F.includes(r.FRANQUICIA)) continue;
     const periodKey = isAnual ? r.MES.slice(0,4) : r.MES;
     mktByMonth[periodKey] = (mktByMonth[periodKey]||0) + personaVal(r, "MTO_COMPRAS_CREDITO");
+    { const sp = ((HM_SPLIT[r.ENTIDAD] ||= {})[periodKey] ||= {V:0, M:0, T:0}); const vv = personaVal(r, "MTO_COMPRAS_CREDITO");
+      sp.T += vv; if (r.FRANQUICIA === "VISA") sp.V += vv; else if (r.FRANQUICIA === "MASTERCARD") sp.M += vv; }
     // In TOTAL mode: sum all franchises per bank; otherwise filter by franquicia
     if (!isTotalHeat && r.FRANQUICIA !== heatmapFranq) continue;
     if (!allData[r.ENTIDAD]) allData[r.ENTIDAD] = {};
@@ -3091,7 +3114,8 @@ function renderHeatmap(rows) {
   let tableHTML = `<table style="border-collapse:collapse;font-size:10px;width:100%;border-spacing:0 2px">`;
   tableHTML += `<tr><th style="text-align:left;padding:3px 6px;min-width:120px;font-size:10px;color:var(--muted);position:sticky;left:0;z-index:2;background:var(--card-bg,#fff)"><span style="display:inline-flex;align-items:center;gap:8px">${hmLogo || "Banco"}</span></th>`;
   for (const mo of displayMonths) {
-    tableHTML += `<th style="text-align:center;padding:2px;color:var(--muted);white-space:nowrap">${mo.slice(0,7)}</th>`;
+    const _arr = heatmapSort === mo ? (heatmapSortDir === -1 ? " ▼" : " ▲") : "";
+    tableHTML += `<th onclick="hmSort('${mo}')" title="Ordenar bancos por el cambio de este período" style="text-align:center;padding:2px;color:${_arr ? "var(--visa)" : "var(--muted)"};white-space:nowrap;cursor:pointer">${mo.slice(0,7)}${_arr}</th>`;
   }
   tableHTML += `</tr>`;
 
@@ -3147,6 +3171,12 @@ function renderHeatmap(rows) {
   const HEATMAP_LIMIT = heatmapShowAll ? 25 : 10;
   const bancos = allBancos.slice(0, HEATMAP_LIMIT);
   const restBancos = heatmapShowAll ? [] : allBancos.slice(HEATMAP_LIMIT);
+  const _prior = mo => isAnual ? String(parseInt(mo)-1) : (() => { const d = new Date(mo+"-01"); d.setMonth(d.getMonth()-12); return d.toISOString().slice(0,7); })();
+  if (heatmapSort && displayMonths.includes(heatmapSort)) {
+    const pr = _prior(heatmapSort);
+    const dOf = b => (mktByMonth[heatmapSort]>0 && mktByMonth[pr]>0) ? (allData[b]?.[heatmapSort]||0)/mktByMonth[heatmapSort]*100 - (allData[b]?.[pr]||0)/mktByMonth[pr]*100 : null;
+    bancos.sort((a,b) => { const x = dOf(a), y = dOf(b); if (x==null) return 1; if (y==null) return -1; return heatmapSortDir === -1 ? y - x : x - y; });
+  }
   const OTROS_KEY = "__HEATMAP_OTROS__";
   if (restBancos.length) {
     allData[OTROS_KEY] = {};
@@ -3161,7 +3191,7 @@ function renderHeatmap(rows) {
   for (const bank of bancos) {
     const isOtros = bank === OTROS_KEY;
     const bankLabel = isOtros ? `Otros (${restBancos.length})` : fmtBank(bank);
-    tableHTML += `<tr><td style="padding:3px 6px;font-size:10px;white-space:nowrap;color:var(--text);position:sticky;left:0;z-index:1;background:var(--card-bg,#fff);border-right:1px solid var(--border)${isOtros?';font-style:italic':''}">${bankLabel}</td>`;
+    tableHTML += `<tr><td ${isOtros ? "" : `class="hm-bank" data-bank="${encodeURIComponent(bank)}" onclick="hmFilterBank(this.dataset.bank)" title="Filtrar el dashboard por ${bankLabel.replace(/"/g,"")}"`} style="padding:3px 6px;font-size:10px;white-space:nowrap;color:var(--text);position:sticky;left:0;z-index:1;background:var(--card-bg,#fff);border-right:1px solid var(--border)${isOtros?';font-style:italic':''}">${bankLabel}</td>`;
     for (const mo of displayMonths) {
       const prior = isAnual ? String(parseInt(mo)-1) : (() => { const d = new Date(mo+"-01"); d.setMonth(d.getMonth()-12); return d.toISOString().slice(0,7); })();
       const msC = mktByMonth[mo]>0   ? (allData[bank]?.[mo]   ||0)/mktByMonth[mo]   *100 : null;
@@ -3177,7 +3207,14 @@ function renderHeatmap(rows) {
         const wMuted=intensity>0.6?'rgba(255,255,255,0.7)':'var(--muted)';
         const _w=mktByMonth[mo]>0?(allData[bank]?.[mo]||0)/mktByMonth[mo]*100:null;
         const _ws=_w!=null?_w.toFixed(1)+'pp':'';
-        tableHTML+=`<td style="text-align:center;padding:4px 3px;background:${bg};border-radius:4px;line-height:1.2;vertical-align:middle;border-left:2px solid var(--card)" title="Δ ${diff>0?'+':''}${fmtNum(diff,1)} pp${_w!=null?' · participación '+fmtNum(_w,1)+'%':''}">` +
+        tableHTML+=`<td style="text-align:center;padding:4px 3px;background:${bg};border-radius:4px;line-height:1.2;vertical-align:middle;border-left:2px solid var(--card)" data-tip="${(() => {
+          const sp = isOtros ? restBancos.reduce((o,b) => { const s = HM_SPLIT[b]?.[mo]; if (s) { o.V += s.V; o.M += s.M; o.T += s.T; } return o; }, {V:0,M:0,T:0}) : HM_SPLIT[bank]?.[mo];
+          let t = `${bankLabel} · ${mo}\nΔ participación: ${diff>0?'+':''}${fmtNum(diff,1)} pp`;
+          if (_w != null) t += `\nParticipación: ${fmtNum(_w,1)}%`;
+          t += `\nFacturación: ${fmtCOP(allData[bank]?.[mo]||0)}`;
+          if (isTotalHeat && sp && sp.T) t += `\nVisa ${fmtNum(sp.V/sp.T*100,0)}% · Mastercard ${fmtNum(sp.M/sp.T*100,0)}%`;
+          return t.replace(/"/g,"&quot;");
+        })()}">` +
           `<div style="font-size:11px;font-weight:700;color:${textCol}">${diff>0?'+':''}${fmtNum(diff,1)}</div>` +
           (_w!=null?`<div style="font-size:8.5px;color:${wMuted};font-weight:500">${fmtNum(_w,1)}%</div>`:'') +
           `</td>`;
@@ -3187,7 +3224,17 @@ function renderHeatmap(rows) {
   }
   tableHTML += `</table>`;
   const container = document.getElementById("heatmap-container");
-  if (container) container.innerHTML = tableHTML;
+  if (container) {
+    container.innerHTML = tableHTML;
+    let tip = document.getElementById("hm-tip");
+    if (!tip) { tip = document.createElement("div"); tip.id = "hm-tip"; tip.className = "mini-tip"; tip.style.cssText = "white-space:pre-line;text-align:left;font-weight:500;line-height:1.45"; document.body.appendChild(tip); }
+    container.onmousemove = e => {
+      const td = e.target.closest("td[data-tip]");
+      if (!td) { tip.classList.remove("show"); return; }
+      tip.textContent = td.dataset.tip; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.classList.add("show");
+    };
+    container.onmouseleave = () => tip.classList.remove("show");
+  }
 }
 
 // ── Retiros ATM ──────────────────────────────────────────────────────────────
