@@ -52,6 +52,10 @@ EVENTOS = [
     {"mes": "2026-08", "bancos": ("Itaú", "Banco de Bogotá"),
      "nota": "En agosto de 2026 la cartera de tarjetas de crédito de Itaú pasó a Banco de Bogotá: las cancelaciones de Itaú y la "
              "colocación de Bogotá de ese mes reflejan el traspaso, no una pérdida ni una captación comercial."},
+    {"mes": "2026-11", "bancos": ("Scotiabank Colpatria", "Davivienda"),
+     "nota": "Desde noviembre de 2026 Scotiabank Colpatria (DAVIbank) se integra a Davivienda: sus tarjetas de crédito y débito "
+             "pasan a reportarse bajo Davivienda. La caída de Scotiabank y el salto de Davivienda desde ese corte reflejan la "
+             "integración, no pérdidas ni captación comercial; para comparar contra meses anteriores, súmalos."},
 ]
 
 
