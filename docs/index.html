@@ -154,14 +154,14 @@ button.tab:disabled:hover{border-color:var(--border)}
 
 .tk{font-weight:600}
 .tk:not(:empty)::before{content:" · ";font-weight:400}
-#contrib-banco-visa-sub .tk,#contrib-banco-mc-sub .tk{display:block;margin-top:2px}
-#contrib-banco-visa-sub .tk::before,#contrib-banco-mc-sub .tk::before{content:none}
+#contrib-banco-visa-sub .tk,#contrib-banco-mc-sub .tk,#tk-heat{display:block;margin-top:2px}
+#contrib-banco-visa-sub .tk::before,#contrib-banco-mc-sub .tk::before,#tk-heat::before{content:none}
 .leg-dash{width:14px;height:0;border-top:2px dashed #94A3B8;flex-shrink:0}
-.scale-note{font-size:9.5px;color:var(--faint);text-align:right;max-width:260px;line-height:1.35;margin-left:auto}
+.scale-note{font-size:9.5px;color:var(--faint);text-align:right;white-space:nowrap;line-height:1.35;margin-left:auto}
 .banner .export-wrap{display:inline-flex;align-items:center}
 .banner-links{align-items:center}
 .banner .export-menu{top:calc(100% + 8px);right:0;text-align:left}
-@media(max-width:768px){.scale-note{text-align:left;max-width:none}}
+@media(max-width:768px){.scale-note{text-align:left;white-space:normal}}
 .flogo{display:inline-flex;align-items:center;vertical-align:middle}
 .flogo img{width:auto;display:block}
 .flogo .dk{display:none}
@@ -171,7 +171,15 @@ button.tab:disabled:hover{border-color:var(--border)}
 /* Snapshot */
 .snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .snap-row{display:grid;grid-template-columns:2.4fr 1fr;gap:14px;align-items:stretch}
-.snap-row #dms-card{margin:0;padding:14px 16px}
+.dms-stack{display:flex;flex-direction:column;gap:10px}
+.dms-stack .card{margin:0;padding:12px 14px}
+.dms-exec{flex:1}
+.exec-list{margin:6px 0 0;padding-left:16px;font-size:11px;line-height:1.45;color:var(--text)}
+.exec-list li{margin-bottom:4px}
+.exec-list li::marker{color:var(--visa)}
+#contrib-body > div{margin-bottom:5px !important}
+.mkt-body > div + div{border-left:1px solid var(--border)}
+@media(max-width:720px){.mkt-body > div:nth-child(3){border-left:0}}
 .snap-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
 .snap-msbox{text-align:right}
 .snap-msbox .snap-ms{margin:0;line-height:1}
@@ -381,19 +389,18 @@ button.tab:disabled:hover{border-color:var(--border)}
 <div id="view-dashboard">
 <!-- VIZ 1 — MS 100% Horizontal Bar -->
 <div class="slabel">Snapshot</div>
-<div id="snap-mkt" style="margin-bottom:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 20px 14px;display:none">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
-    <span style="font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.06em">Mercado total</span>
-    <span id="snap-mkt-sub" style="font-size:10px;color:var(--muted)"></span>
+<div id="snap-mkt" style="margin-bottom:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 16px 10px;display:none">
+  <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+    <span style="font-size:9.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Mercado total</span>
+    <span id="snap-mkt-sub" style="font-size:9.5px;color:var(--faint)"></span>
   </div>
-  <div id="snap-mkt-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 20px"></div>
+  <div id="snap-mkt-body" class="mkt-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0"></div>
 </div>
 <div class="snap-row">
 <div class="snap-grid" id="snap-grid"></div>
-  <div class="card" id="dms-card">
-    <div class="card-title">Δ Market Share</div>
-    <div class="card-sub" id="contrib-sub">Δpp vs período anterior</div>
-    <div id="contrib-body"></div>
+  <div class="dms-stack" id="dms-card">
+    <div class="card dms-exec"><div class="card-title">Resumen ejecutivo</div><ul id="exec-summary" class="exec-list"></ul></div>
+    <div class="card dms-ms"><div class="card-title">Δ Market Share <span id="contrib-sub" style="font-size:10.5px;font-weight:400;color:var(--muted)"></span></div><div id="contrib-body" style="margin-top:6px"></div></div>
   </div>
 </div>
 
@@ -481,13 +488,13 @@ button.tab:disabled:hover{border-color:var(--border)}
     <div class="logo-head"><span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:16px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:16px"></span><div class="card-title" style="margin:0">Top bancos por ganancia/pérdida de MS</div></div>
     <div class="card-sub" id="contrib-banco-visa-sub"><span class="sub-base">Δpp vs período anterior</span><span class="tk" id="tk-contrib-visa"></span></div>
     <div id="contrib-banco-visa"></div>
-    <div class="chart-wrap" style="height:320px;margin-top:14px"><canvas id="waterfallVisaChart"></canvas></div>
+    <div class="chart-wrap" style="height:270px;margin-top:6px"><canvas id="waterfallVisaChart"></canvas></div>
   </div>
   <div class="card">
     <div class="logo-head"><span class="flogo"><img class="lt" src="assets/mc-logo.png" alt="Mastercard" style="height:34px"><img class="dk" src="assets/mc-logo-dark.png" alt="Mastercard" style="height:34px"></span><div class="card-title" style="margin:0">Top bancos por ganancia/pérdida de MS</div></div>
     <div class="card-sub" id="contrib-banco-mc-sub"><span class="sub-base">Δpp vs período anterior</span><span class="tk" id="tk-contrib-mc"></span></div>
     <div id="contrib-banco-mc"></div>
-    <div class="chart-wrap" style="height:320px;margin-top:14px"><canvas id="waterfallMcChart"></canvas></div>
+    <div class="chart-wrap" style="height:270px;margin-top:6px"><canvas id="waterfallMcChart"></canvas></div>
   </div>
 </div>
 
@@ -1571,8 +1578,11 @@ function renderTakeaways() {
     const gr = (f, fn) => { const a = val(u,f,fn), b = val(p,f,fn); return (a!=null && b) ? (a/b-1)*100 : null; };
     const ms = (k, f) => (fm[k]?.[f]?.ms || 0) * 100;
     const hasV = !!fm[u]?.VISA, hasM = !!fm[u]?.MASTERCARD, both = hasV && hasM;
+    const EX = [];
+    if (both) EX.push(`Visa tiene ${fmtNum(ms(u,"VISA"))}% del mercado (${ppT(ms(u,"VISA")-ms(p,"VISA"))} YoY) y Mastercard ${fmtNum(ms(u,"MASTERCARD"))}% (${ppT(ms(u,"MASTERCARD")-ms(p,"MASTERCARD"))}).`);
     tkSet("tk-ms", both ? `Visa ${fmtNum(ms(u,"VISA"))}% (${ppT(ms(u,"VISA")-ms(p,"VISA"))}) · Mastercard ${fmtNum(ms(u,"MASTERCARD"))}% (${ppT(ms(u,"MASTERCARD")-ms(p,"MASTERCARD"))})` : "");
     const gV = both ? gr("VISA", d => d.mto_tot) : null, gM = both ? gr("MASTERCARD", d => d.mto_tot) : null;
+    if (gV!=null && gM!=null) EX.push(`Facturación YoY: Visa ${pcT(gV)} vs. Mastercard ${pcT(gM)}.`);
     tkSet("tk-fact", (gV!=null && gM!=null) ? `YoY: Visa ${pcT(gV)} · Mastercard ${pcT(gM)}` : "");
     const MET = {fact: d => d.mto_tot, txn: d => (d.num_nal||0)+(d.num_ext||0), vig: d => d.vigentes||0,
                  tkt: d => d.num_nal>0 ? d.mto_nal/d.num_nal : null, ext: d => d.mto_ext||0};
@@ -1608,6 +1618,9 @@ function renderTakeaways() {
         if (t && t[1] > 0.005) o.push(`Suma más: ${fmtBank(t[0])} (${ppT(t[1])})`);
         if (z && z[1] < -0.005) o.push(`Resta más: ${fmtBank(z[0])} (${ppT(z[1])})`);
         return o.join(" · "); };
+      if (MK[p] && hasV && hasM) { const dv = delta("VISA"), dm = delta("MASTERCARD"), mT = dm[0], vT = dv[0], vB = dv[dv.length-1];
+        if (mT && mT[1] > 0.05) EX.push(`${fmtBank(mT[0])} es el mayor impulso de Mastercard (${ppT(mT[1])}).`);
+        if (vT && vT[1] > 0.05) EX.push(`En Visa suma más ${fmtBank(vT[0])} (${ppT(vT[1])})${vB && vB[1] < -0.05 ? ` y resta más ${fmtBank(vB[0])} (${ppT(vB[1])})` : ""}.`); }
       tkSet("tk-contrib-visa", hasV && MK[p] ? upDown(delta("VISA")) : "");
       tkSet("tk-contrib-mc", hasM && MK[p] ? upDown(delta("MASTERCARD")) : "");
       if (MK[p]) {
@@ -1625,6 +1638,7 @@ function renderTakeaways() {
       tkSet("tk-adq", `Tarjetas netas YoY: Visa ${sg(vig(u,"VISA")-vig(p,"VISA"))} · Mastercard ${sg(vig(u,"MASTERCARD")-vig(p,"MASTERCARD"))}`);
       tkSet("tk-ratio", `${fmtNum(vig(u,"VISA")/vig(u,"MASTERCARD"),2)}x hoy · ${fmtNum(vig(p,"VISA")/vig(p,"MASTERCARD"),2)}x en ${p}`);
     } else { tkSet("tk-adq", ""); tkSet("tk-ratio", ""); }
+    { const ul = document.getElementById("exec-summary"); if (ul) ul.innerHTML = EX.map(t => `<li>${t}</li>`).join(""); }
   } catch (e) { console.warn("takeaways", e); ids.forEach(i => tkSet(i, "")); }
 }
 
@@ -3075,13 +3089,14 @@ function renderHeatmap(rows) {
 
   const hmLogo = heatmapFranq === "VISA" ? `<span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:13px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:13px"></span>` : heatmapFranq === "MASTERCARD" ? `<span class="flogo"><img class="lt" src="assets/mc-logo.png" alt="Mastercard" style="height:26px"><img class="dk" src="assets/mc-logo-dark.png" alt="Mastercard" style="height:26px"></span>` : "";
   let tableHTML = `<table style="border-collapse:collapse;font-size:10px;width:100%;border-spacing:0 2px">`;
-  tableHTML += `<tr><th style="text-align:left;padding:3px 6px;min-width:120px;font-size:10px;color:var(--muted);position:sticky;left:0;z-index:2;background:var(--card-bg,#fff)"><span style="display:inline-flex;align-items:center;gap:8px">${hmLogo}Banco</span></th>`;
+  tableHTML += `<tr><th style="text-align:left;padding:3px 6px;min-width:120px;font-size:10px;color:var(--muted);position:sticky;left:0;z-index:2;background:var(--card-bg,#fff)"><span style="display:inline-flex;align-items:center;gap:8px">${hmLogo || "Banco"}</span></th>`;
   for (const mo of displayMonths) {
     tableHTML += `<th style="text-align:center;padding:2px;color:var(--muted);white-space:nowrap">${mo.slice(0,7)}</th>`;
   }
   tableHTML += `</tr>`;
 
   const _hmHead = tableHTML;  // en "Total mercado" las filas MS/Δ MS siempre dan 100% / 0: se omiten
+  const _hmRow1 = tableHTML.length;  // la fila "MS franquicia" se omite: queda solo Δ MS
   // ── Fila 1: Market Share total de la franquicia por mes ─────────────────────
   const franqLabel = {"VISA":"Visa","MASTERCARD":"Mastercard","AMERICAN EXPRESS":"Amex","DINERS":"Diners","OTRAS TARJETAS DE CREDITO":"Otras","TOTAL":"Total"}[heatmapFranq] || heatmapFranq;
   const stickyCell = `position:sticky;left:0;z-index:1;background:var(--card-bg,#fff);border-right:1px solid var(--border)`;
@@ -3099,6 +3114,7 @@ function renderHeatmap(rows) {
   }
   tableHTML += `</tr>`;
 
+  tableHTML = tableHTML.slice(0, _hmRow1);
   // ── Fila 2: Δ MS neto de la franquicia (suma de aportes de todos los bancos) ──
   // = MS franquicia este mes - MS franquicia mismo mes año anterior
   tableHTML += `<tr style="border-bottom:2px solid var(--border)">`;
@@ -3115,7 +3131,7 @@ function renderHeatmap(rows) {
     } else {
       const col = delta >= 0 ? "#15803D" : "#DC2626";
       const sign = delta >= 0 ? "+" : "";
-      tableHTML += `<td style="text-align:center;padding:2px;font-size:9px;font-weight:700;color:${col}">${sign}${delta.toFixed(2)}pp</td>`;
+      tableHTML += `<td style="text-align:center;padding:2px;font-size:10px;font-weight:700;color:${col}">${sign}${fmtNum(delta,1)} pp</td>`;
     }
   }
   tableHTML += `</tr>`;
@@ -3755,16 +3771,16 @@ function renderContrib(map, ultimo, penult) {
         ? `<span class="chip chip-up">+${fmtNum(diff,1)} pp</span>`
         : `<span class="chip chip-down">${fmtNum(diff,1)} pp</span>`;
     const fnm = {VISA:"Visa", MASTERCARD:"Mastercard", "AMERICAN EXPRESS":"Amex", DINERS:"Diners", "OTRAS TARJETAS DE CREDITO":"Otras"}[f] || f;
-    html += `<div style="margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-        <span style="font-size:11px;color:var(--muted)">${fnm}</span>
+    html += `<div style="margin-bottom:5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1px">
+        <span style="font-size:10.5px;color:var(--muted)">${fnm}</span>
         <span style="font-size:11px">${ch} <strong>${fmtNum(curr,1)}%</strong></span>
       </div>
-      <div class="bar-bg" style="height:5px"><div class="bar-fill" style="height:5px;width:${bw}%;background:${bc}"></div></div>
+      <div class="bar-bg" style="height:4px;margin-top:1px"><div class="bar-fill" style="height:4px;width:${bw}%;background:${bc}"></div></div>
     </div>`;
   }
   document.getElementById("contrib-body").innerHTML = html;
-  document.getElementById("contrib-sub").textContent = `Δ pp vs ${penult}`;
+  document.getElementById("contrib-sub").textContent = `· vs ${penult}`;
 }
 
 // ── Nacional vs Exterior ──────────────────────────────────────────────────────
@@ -4316,7 +4332,7 @@ function renderContribWaterfall(canvasId, franq, color, startVal, top, endVal, u
     },
     options: {
       responsive:true, maintainAspectRatio:false,
-      layout:{ padding:{ top:70, right:6, bottom:2, left:2 } },
+      layout:{ padding:{ top:44, right:6, bottom:2, left:2 } },
       plugins:{
         legend:{ display:false },
         tooltip:{ callbacks:{
