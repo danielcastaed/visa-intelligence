@@ -90,7 +90,7 @@ button,input,select,textarea{font-family:inherit}
 .banner-right{display:none}
 .banner-date{display:none}
 /* Filters bar */
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .msel{position:relative;display:inline-block}
 .msel-btn{font-family:inherit;font-size:12px;padding:5px 28px 5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);cursor:pointer;min-width:140px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;appearance:none;-webkit-appearance:none}
 .msel-btn::after{content:"▾";position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:10px;color:var(--muted)}
@@ -141,6 +141,7 @@ button.tab:disabled:hover{border-color:var(--border)}
 .leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
 .mini-tip{position:fixed;pointer-events:none;background:#101828;color:#fff;font-size:11px;font-weight:600;padding:5px 9px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,0.2);opacity:0;transition:opacity .08s;z-index:50;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px))}
 .mini-tip.show{opacity:1}
+#view-dashboard > div.slabel:first-of-type, #view-projection > div.slabel:first-of-type{margin-top:8px}
 .hm-bank{cursor:pointer}
 .hm-bank:hover{color:var(--visa) !important;text-decoration:underline;text-underline-offset:2px}
 #heatmap-container tr:hover td.hm-bank{color:var(--visa) !important}
@@ -173,17 +174,24 @@ button.tab:disabled:hover{border-color:var(--border)}
 .logo-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:34px}
 /* Snapshot */
 .snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.snap-row{display:grid;grid-template-columns:2.4fr 1fr;gap:14px;align-items:stretch}
+.snap-row{display:grid;grid-template-columns:2fr 1.3fr;gap:14px;align-items:stretch}
 .dms-stack{display:flex;flex-direction:column;gap:10px}
-.dms-stack .card{margin:0;padding:12px 14px}
+.dms-stack .card{margin:0;padding:10px 14px}
 .dms-exec{flex:1}
-.exec-list{margin:6px 0 0;padding-left:16px;font-size:11px;line-height:1.45;color:var(--text)}
-.exec-list li{margin-bottom:4px}
+.exec-list{margin:5px 0 0;padding-left:15px;font-size:10.5px;line-height:1.4;color:var(--text)}
+.exec-list li{margin-bottom:3px}
 .exec-list li::marker{color:var(--visa)}
-#contrib-body > div{margin-bottom:5px !important}
+#contrib-body{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#contrib-body > div{margin:0 !important;text-align:center}
+#contrib-body > div > div{flex-direction:column !important;align-items:center !important;gap:3px}
+#contrib-body > div > div > span:last-child{display:flex;flex-direction:column;align-items:center;gap:2px}
+#contrib-body .bar-bg{display:none}
+.snap-card{padding:14px 18px}
+.snap-div{margin:9px 0}
+.snap-tbl td{padding:3px 0}
 .mkt-body > div + div{border-left:1px solid var(--border)}
 @media(max-width:720px){.mkt-body > div:nth-child(3){border-left:0}}
-.snap-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
+.snap-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}
 .snap-msbox{text-align:right}
 .snap-msbox .snap-ms{margin:0;line-height:1}
 .snap-msdelta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:6px}
@@ -424,7 +432,7 @@ button.tab:disabled:hover{border-color:var(--border)}
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
     <div>
       <div class="card-title" id="yoy-title">Crecimiento YoY</div>
-      <div class="card-sub" id="yoy-sub"><span class="sub-base">Crecimiento interanual · últimos 18 meses · basado en crédito</span><span class="tk" id="tk-yoy"></span></div>
+      <div class="card-sub" id="yoy-sub"><span class="sub-base">Crecimiento interanual · histórico completo</span><span class="tk" id="tk-yoy"></span></div>
     </div>
     <div style="display:flex;gap:4px;flex-wrap:wrap">
       <button class="tab active" id="yoy-tab-fact" onclick="setYoyTab('fact',this)">Facturación</button>
@@ -1445,7 +1453,7 @@ function updateYoySub() {
   (yoySub.querySelector(".sub-base") || yoySub).textContent =
       currentTipo === "total"  ? "Variación anual · Visa vs Mastercard · crédito + débito combinado"
     : currentTipo === "debito" ? "Variación anual · Visa vs Mastercard · débito (proxy TII)"
-    :                     (isAnual ? "Crecimiento interanual · histórico completo" : "Crecimiento interanual · últimos 18 meses");
+    :                     "Crecimiento interanual · histórico completo";
 }
 
 function setView(v, el) {
@@ -1600,10 +1608,8 @@ function renderTakeaways() {
     const ms = (k, f) => (fm[k]?.[f]?.ms || 0) * 100;
     const hasV = !!fm[u]?.VISA, hasM = !!fm[u]?.MASTERCARD, both = hasV && hasM;
     const EX = [];
-    if (both) EX.push(`Visa tiene ${fmtNum(ms(u,"VISA"))}% del mercado (${ppT(ms(u,"VISA")-ms(p,"VISA"))} YoY) y Mastercard ${fmtNum(ms(u,"MASTERCARD"))}% (${ppT(ms(u,"MASTERCARD")-ms(p,"MASTERCARD"))}).`);
     tkSet("tk-ms", both ? `Visa ${fmtNum(ms(u,"VISA"))}% (${ppT(ms(u,"VISA")-ms(p,"VISA"))}) · Mastercard ${fmtNum(ms(u,"MASTERCARD"))}% (${ppT(ms(u,"MASTERCARD")-ms(p,"MASTERCARD"))})` : "");
     const gV = both ? gr("VISA", d => d.mto_tot) : null, gM = both ? gr("MASTERCARD", d => d.mto_tot) : null;
-    if (gV!=null && gM!=null) EX.push(`Facturación YoY: Visa ${pcT(gV)} vs. Mastercard ${pcT(gM)}.`);
     tkSet("tk-fact", (gV!=null && gM!=null) ? `YoY: Visa ${pcT(gV)} · Mastercard ${pcT(gM)}` : "");
     const MET = {fact: d => d.mto_tot, txn: d => (d.num_nal||0)+(d.num_ext||0), vig: d => d.vigentes||0,
                  tkt: d => d.num_nal>0 ? d.mto_nal/d.num_nal : null, ext: d => d.mto_ext||0};
@@ -1640,8 +1646,14 @@ function renderTakeaways() {
         if (z && z[1] < -0.005) o.push(`Resta más: ${fmtBank(z[0])} (${ppT(z[1])})`);
         return o.join(" · "); };
       if (MK[p] && hasV && hasM) { const dv = delta("VISA"), dm = delta("MASTERCARD"), mT = dm[0], vT = dv[0], vB = dv[dv.length-1];
-        if (mT && mT[1] > 0.05) EX.push(`${fmtBank(mT[0])} es el mayor impulso de Mastercard (${ppT(mT[1])}).`);
-        if (vT && vT[1] > 0.05) EX.push(`En Visa suma más ${fmtBank(vT[0])} (${ppT(vT[1])})${vB && vB[1] < -0.05 ? ` y resta más ${fmtBank(vB[0])} (${ppT(vB[1])})` : ""}.`); }
+        // 1) ¿El cambio de cada marca depende de un solo emisor?
+        const dMt = ms(u,"MASTERCARD")-ms(p,"MASTERCARD"), dVt = ms(u,"VISA")-ms(p,"VISA");
+        if (mT && mT[1] > 0.2 && dMt - mT[1] < -0.05)
+          EX.push(`Sin ${fmtBank(mT[0])}, Mastercard habría perdido ${ppT(dMt - mT[1]).replace("−","")} en vez de ${dMt >= 0 ? "ganar" : "perder"} ${ppT(Math.abs(dMt)).replace("+","")}: su avance depende de un solo emisor.`);
+        else if (vB && vB[1] < -0.2 && dVt - vB[1] > 0.05)
+          EX.push(`Sin la caída de ${fmtBank(vB[0])} (${ppT(vB[1])}), Visa habría ganado participación (${ppT(dVt - vB[1])}).`);
+        else if (vT && vT[1] > 0.1)
+          EX.push(`${fmtBank(vT[0])} es el emisor que más le suma a Visa (${ppT(vT[1])}); ${fmtBank(mT[0])} el que más le suma a Mastercard (${ppT(mT[1])}).`); }
       tkSet("tk-contrib-visa", hasV && MK[p] ? upDown(delta("VISA")) : "");
       tkSet("tk-contrib-mc", hasM && MK[p] ? upDown(delta("MASTERCARD")) : "");
       if (MK[p]) {
@@ -1651,6 +1663,9 @@ function renderTakeaways() {
       } else tkSet("tk-heat", "");
       const top1 = f => { const t = banks.reduce((s,b) => s+bv(u,b,f), 0); if (!t) return null; const b = banks.slice().sort((x,y) => bv(u,y,f)-bv(u,x,f))[0]; return [b, bv(u,b,f)/t*100]; };
       const tv = top1("VISA"), tm = top1("MASTERCARD");
+      if (tv && tm) EX.push(tm[1] > tv[1]
+        ? `Mastercard depende de ${fmtBank(tm[0])} para el ${fmtNum(tm[1],0)}% de su volumen; en Visa el emisor #1 (${fmtBank(tv[0])}) pesa ${fmtNum(tv[1],0)}%.`
+        : `Visa depende de ${fmtBank(tv[0])} para el ${fmtNum(tv[1],0)}% de su volumen; en Mastercard el emisor #1 (${fmtBank(tm[0])}) pesa ${fmtNum(tm[1],0)}%.`);
       tkSet("tk-hhi", (tv && tm) ? `Emisor #1: ${fmtBank(tv[0])} ${fmtNum(tv[1])}% de Visa · ${fmtBank(tm[0])} ${fmtNum(tm[1])}% de Mastercard` : "");
     } else ["tk-bancos","tk-contrib-visa","tk-contrib-mc","tk-heat","tk-hhi"].forEach(i => tkSet(i, ""));
     const vig = (k,f) => fm[k]?.[f]?.vigentes || 0;
@@ -1659,7 +1674,18 @@ function renderTakeaways() {
       tkSet("tk-adq", `Tarjetas netas YoY: Visa ${sg(vig(u,"VISA")-vig(p,"VISA"))} · Mastercard ${sg(vig(u,"MASTERCARD")-vig(p,"MASTERCARD"))}`);
       tkSet("tk-ratio", `${fmtNum(vig(u,"VISA")/vig(u,"MASTERCARD"),2)}x hoy · ${fmtNum(vig(p,"VISA")/vig(p,"MASTERCARD"),2)}x en ${p}`);
     } else { tkSet("tk-adq", ""); tkSet("tk-ratio", ""); }
-    { const ul = document.getElementById("exec-summary"); if (ul) ul.innerHTML = EX.map(t => `<li>${t}</li>`).join(""); }
+    // 3) Tarjetas vs. facturación de Visa (calidad del crecimiento) o ticket relativo
+    if (both) {
+      const gVv = gr("VISA", d => d.vigentes||0), gVf = gr("VISA", d => d.mto_tot);
+      const tk = f => val(u,f,d => { const n = (d.num_nal||0)+(d.num_ext||0); return n ? d.mto_tot/n : null; });
+      if (gVv != null && gVf != null && gVv - gVf > 1)
+        EX.push(`Visa crece más en tarjetas (${pcT(gVv)}) que en facturación (${pcT(gVf)}): las tarjetas nuevas aún gastan por debajo del promedio.`);
+      else if (gVv != null && gVf != null && gVf - gVv > 1)
+        EX.push(`Visa factura más rápido (${pcT(gVf)}) de lo que suma tarjetas (${pcT(gVv)}): sube el gasto por tarjeta.`);
+      else if (tk("VISA") && tk("MASTERCARD"))
+        EX.push(`El ticket promedio de Visa (${fmtCOP(tk("VISA"))}) es ${pcT((tk("VISA")/tk("MASTERCARD")-1)*100).replace("+","")} ${tk("VISA") >= tk("MASTERCARD") ? "mayor" : "menor"} que el de Mastercard.`);
+    }
+    { const ul = document.getElementById("exec-summary"); if (ul) ul.innerHTML = EX.slice(0,3).map(t => `<li>${t}</li>`).join(""); }
   } catch (e) { console.warn("takeaways", e); ids.forEach(i => tkSet(i, "")); }
 }
 
@@ -3697,15 +3723,15 @@ function renderYoY(rows) {
   // (igual que el resto de gráficos anuales, que arrancan en 2015); en vista
   // mensual muestra solo los últimos 18 meses.
   const noFilter = !years && !mesesActive;
-  const last  = (noFilter && !isAnual) ? labels.slice(-18) : labels;
-  const vD    = (noFilter && !isAnual) ? vY.slice(-18)     : vY;
-  const mD    = (noFilter && !isAnual) ? mY.slice(-18)     : mY;
-  const tD    = (noFilter && !isAnual) ? totY.slice(-18)   : totY;
+  const last  = labels;   // siempre toda la historia disponible
+  const vD    = vY;
+  const mD    = mY;
+  const tD    = totY;
   mkChart("yoyChart", {
     type:"line",
     data:{labels:last, datasets:[
-      {label:"Visa",         data:vD, borderColor:VISA,     backgroundColor:"transparent", pointRadius:2, tension:0.35, borderWidth:2, spanGaps:true},
-      {label:"Mastercard",   data:mD, borderColor:MC,       backgroundColor:"transparent", pointRadius:2, tension:0.35, borderWidth:2, spanGaps:true},
+      {label:"Visa",         data:vD, borderColor:VISA,     backgroundColor:"transparent", pointRadius:isAnual?2:0, tension:0.35, borderWidth:2, spanGaps:true},
+      {label:"Mastercard",   data:mD, borderColor:MC,       backgroundColor:"transparent", pointRadius:isAnual?2:0, tension:0.35, borderWidth:2, spanGaps:true},
       {label:"Total mercado",data:tD, borderColor:"#94A3B8",backgroundColor:"transparent", pointRadius:0, tension:0.35, borderWidth:1.5, borderDash:[5,4], spanGaps:true},
     ]},
     options: lineOpts("%")
