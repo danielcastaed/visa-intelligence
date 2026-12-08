@@ -32,6 +32,16 @@ BANCOS = {
 }
 FIRST_YEAR = 2019
 
+# Emisores que se pueden ver sumados en la página (historia incluida), para comparar peras con peras
+# cuando hay integraciones o separaciones de reporte. "desde": mes desde el cual la vista sumada es la
+# predeterminada (None = solo si el usuario la activa).
+UNIONES = {
+    "cibest": {"name": "Bancolombia + Nequi", "g": "B", "desde": None,
+               "members": ["BANCOLOMBIA S.A.", "NEQUI (Bancolombia)"]},
+    "davi": {"name": "Davivienda + Scotiabank", "g": "B", "desde": "2026-11",
+             "members": ["BANCO DAVIVIENDA S.A.", "SCOTIABANK COLPATRIA S.A."]},
+}
+
 
 def grupo(ent):
     if ent in RETAIL:
@@ -98,13 +108,25 @@ def construir(raw):
         issuers.append(it)
     issuers.sort(key=lambda i: -sum(sum(i[p][-1]) for p in "cd"))
 
+    uniones = {}
+    for k, u in UNIONES.items():
+        it = {"name": u["name"], "g": u["g"], "raw": k.upper()}
+        for p in "cd":
+            it[p] = [[round(sum(agg[p][e][y][j] for e in u["members"]) / 1e9, 1) for j in range(3)] for y in years]
+            a = sum(rec3[p][e][0] for e in u["members"])
+            b = sum(rec3[p][e][1] for e in u["members"])
+            it[p + "g"] = round(a / b - 1, 4) if b > 0 else None
+            it[p + "k"] = int(sum(cards[p][e] for e in u["members"]))
+        uniones[k] = {"issuer": it, "members": u["members"],
+                      "default": bool(u["desde"] and asof >= u["desde"])}
+
     mkt = {}
     for p in "cd":
         a = sum(v[0] for v in rec3[p].values())
         b = sum(v[1] for v in rec3[p].values())
         mkt[p] = round(a / b - 1, 4) if b else 0
     notas = [e["nota"] for e in EVENTOS]
-    return {"asof": asof, "years": years, "issuers": issuers, "mkt": mkt, "notas": notas}
+    return {"asof": asof, "years": years, "issuers": issuers, "uniones": uniones, "mkt": mkt, "notas": notas}
 
 
 def main():

@@ -135,6 +135,7 @@ footer a{color:var(--visa)}
   <span id="prod" role="group" aria-label="Producto" style="display:flex;gap:6px"><button class="tab" type="button" data-p="t" aria-pressed="true">Total</button><button class="tab" type="button" data-p="c" aria-pressed="false">Cr&eacute;dito</button><button class="tab" type="button" data-p="d" aria-pressed="false">D&eacute;bito</button></span>
   <span class="sep"></span>
   <label class="chk"><input type="checkbox" id="joinNequi"> Sumar Nequi a Bancolombia (grupo Cibest)</label>
+  <label class="chk"><input type="checkbox" id="joinDavi"> Sumar Scotiabank Colpatria a Davivienda</label>
 </div>
 <p class="lede-top" id="sub"></p>
 
@@ -209,7 +210,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const asofTxt=MES[+D.asof.slice(5)-1]+"-"+D.asof.slice(0,4);
 const Y=D.years, NY=Y.length, Y0=Y[NY-1], YP=[1,2,3,4,5].map(i=>Y0+i), GN={B:"Banco",R:"Retail",F:"Fintech / pequeño"};
-const S={p:"t",join:false,conv:0.6};
+const S={p:"t",join:{cibest:false,davi:!!(D.uniones&&D.uniones.davi&&D.uniones.davi.default)},conv:0.6};
 const num=(x,d=1)=>x.toFixed(d).replace(".",",");
 const pct=(x,d=1)=>num(x*100,d)+"%";
 const ppf=x=>{const r=Math.round(x*1000)/10;return (r>0?"+":r<0?"−":"")+num(Math.abs(r))+" pp"};
@@ -220,15 +221,15 @@ function val(it,p,k){const c=it.c[k]||[0,0,0], d=it.d[k]||[0,0,0];if(p==="c")ret
 function growth(it,p){const g=p==="c"?it.cg:p==="d"?it.dg:null;if(p!=="t")return g;const wc=sum3(val(it,"c",NY-1)),wd=sum3(val(it,"d",NY-1));const gc=it.cg??0,gd=it.dg??0;return wc+wd?(gc*wc+gd*wd)/(wc+wd):null}
 function issuers(){
   let L=D.issuers.map(i=>Object.assign({},i));
-  if(S.join){const b=L.find(i=>i.raw==="BANCOLOMBIA S.A."),n=L.find(i=>i.raw==="NEQUI (Bancolombia)");
-    if(b&&n){const m={name:"Bancolombia + Nequi",g:"B",raw:"CIBEST",c:b.c.map((r,k)=>r.map((x,j)=>x+((n.c[k]||[0,0,0])[j]||0))),d:b.d.map((r,k)=>r.map((x,j)=>x+((n.d[k]||[0,0,0])[j]||0)))};
-      const w=(a,b2,p)=>{const x=sum3(val(b,p,NY-1)),y=sum3(val(n,p,NY-1));return x+y?((a??0)*x+(b2??0)*y)/(x+y):null};
-      m.cg=b.cg;m.dg=w(b.dg,n.dg,"d");m.ck=b.ck;m.dk=b.dk+n.dk;L=L.filter(i=>i!==b&&i!==n);L.push(m)}}
+  for(const [k,on] of Object.entries(S.join)){if(!on||!D.uniones[k])continue;const u=D.uniones[k];
+    L=L.filter(i=>!u.members.includes(i.raw));L.push(Object.assign({},u.issuer))}
   return L;
 }
 function setProd(p){S.p=p;for(const b of $("prod").children)b.setAttribute("aria-pressed",b.dataset.p===p);render()}
 $("prod").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setProd(b.dataset.p)});
-$("joinNequi").addEventListener("change",e=>{S.join=e.target.checked;render()});
+$("joinNequi").addEventListener("change",e=>{S.join.cibest=e.target.checked;render()});
+$("joinDavi").checked=S.join.davi;
+$("joinDavi").addEventListener("change",e=>{S.join.davi=e.target.checked;render()});
 $("conv").addEventListener("input",e=>{S.conv=+e.target.value;render()});
 const PN={t:"total (crédito + débito)",c:"crédito",d:"débito"};
 
@@ -267,7 +268,7 @@ function renderHeat(L,rows){
   $("o_conv").textContent=S.conv<=0.4?"rápida":S.conv>=0.75?"lenta":"media";
   $("mktg").textContent=`Crecimiento reciente del mercado ${PN[p]}: ${(mk>=0?"+":"")+num(mk*100)}% a/a. Ventanas de 12 meses a ${asofTxt}.`;
   $("t2").textContent=`Heatmap de participación ${PN[p]}, histórico y proyectado`;
-  $("hnotes").innerHTML=["Quiebres de reporte que mueven cifras entre emisores: Nequi separado de Bancolombia desde 2025 y reportando directo desde sep-2026 (usa “Sumar Nequi a Bancolombia” para verlos juntos); reclasificación de compras a retiros de Caja Social en nov-2022; Nu entra a los datos de la SFC en nov-2024.",...D.notas].map(esc).join("<br>");
+  $("hnotes").innerHTML=["Quiebres de reporte que mueven cifras entre emisores: Nequi separado de Bancolombia desde 2025 y reportando directo desde sep-2026 (usa “Sumar Nequi a Bancolombia” para verlos juntos); Scotiabank Colpatria se integra a Davivienda desde nov-2026 (usa “Sumar Scotiabank Colpatria a Davivienda”); reclasificación de compras a retiros de Caja Social en nov-2022; Nu entra a los datos de la SFC en nov-2024.",...D.notas].map(esc).join("<br>");
 }
 // ── Escenarios ──
 const PRE={A:{n:"Nada cambia",vF:null,dB:0,dBd:-2.5},B:{n:"Revolut + fintech Visa",vF:15,dB:0,dBd:-2.5},C:{n:"Visa gana fintech",vF:30,dB:0,dBd:-2.5},D:{n:"B + bancos se inclinan a MC",vF:15,dB:-3,dBd:-4}};
