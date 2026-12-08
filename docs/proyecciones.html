@@ -160,7 +160,7 @@ footer a{color:var(--visa)}
 <div class="slabel">Heatmap proyectado</div>
 <div class="card" id="heatmap">
   <div class="card-title" id="t2">Heatmap de participaci&oacute;n, hist&oacute;rico y proyectado</div>
-  <div class="card-sub">Cifra grande: participaci&oacute;n del emisor. Cifra peque&ntilde;a y color: cambio frente al a&ntilde;o anterior (verde gana, rojo pierde), igual que el heatmap del dashboard. Cada emisor arranca con su crecimiento reciente (3 meses a/a) y converge cada a&ntilde;o al ritmo del mercado. Columnas en cursiva, a la derecha de la l&iacute;nea dorada: proyecci&oacute;n.</div>
+  <div class="card-sub">Cifra grande: participaci&oacute;n del emisor. Cifra peque&ntilde;a y color: cambio frente al a&ntilde;o anterior (verde gana, rojo pierde), igual que el heatmap del dashboard. Cada emisor arranca con su crecimiento reciente (3 meses YoY) y converge cada a&ntilde;o al ritmo del mercado. Columnas en cursiva, a la derecha de la l&iacute;nea dorada: proyecci&oacute;n.</div>
   <div class="ctlrow">
     <div class="sl"><label for="conv">Velocidad de convergencia al mercado <output id="o_conv"></output></label><input type="range" id="conv" min="0.2" max="0.9" step="0.05" value="0.6"></div>
     <span class="notes" id="mktg" style="margin-top:0"></span>
@@ -244,7 +244,7 @@ function renderPos(L){
   const p=S.p, tot=L.reduce((a,i)=>a+sum3(val(i,p,NY-1)),0), totP=L.reduce((a,i)=>a+sum3(val(i,p,NY-2)),0);
   const rows=L.map(i=>{const v=val(i,p,NY-1),t=sum3(v),pv=sum3(val(i,p,NY-2));return {i,v,t,sh:t/tot,d:t/tot-(totP?pv/totP:0),g:growth(i,p)}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t);
   const max=rows[0]?rows[0].sh:1;
-  const head=`<tr><th class="l">#</th><th class="l">Emisor</th><th class="l">Grupo</th><th>Participación</th><th>Δ a/a</th><th>Facturación 12m</th><th>Visa / MC / otras</th><th>Crec. 3m a/a</th></tr>`;
+  const head=`<tr><th class="l">#</th><th class="l">Emisor</th><th class="l">Grupo</th><th>Participación</th><th>Δ YoY</th><th>Facturación 12m</th><th>Visa / MC / otras</th><th>Crec. 3m YoY</th></tr>`;
   const tr=(r,k)=>{const gtxt=r.g==null?"–":(r.g>=0?"+":"−")+num(Math.abs(r.g*100),0)+"%";return `<tr><td class="l">${k+1}</td><td class="l nm">${esc(r.i.name)}</td><td class="l"><span class="chip ${r.i.g}">${GN[r.i.g]}</span></td><td><div class="sh"><i style="width:${(r.sh/max*90).toFixed(1)}px"></i>${pct(r.sh)}</div></td><td class="${r.d>0.0005?'up':r.d<-0.0005?'dn':''}">${ppf(r.d)}</td><td>${money(r.t)}</td><td><div class="mix"><span style="width:${(r.v[0]/r.t*100).toFixed(1)}%;background:var(--visa)"></span><span style="width:${(r.v[1]/r.t*100).toFixed(1)}%;background:var(--mc)"></span><span style="flex:1;background:var(--oth)"></span></div></td><td class="${r.g>0.15?'up':r.g<0?'dn':''}">${gtxt}</td></tr>`};
   const big=rows.filter(r=>r.sh>=0.003), small=rows.filter(r=>r.sh<0.003);
   $("tpos").innerHTML=head+big.map(tr).join("");
@@ -260,7 +260,7 @@ function project(L,p){ // returns {name:[shares by year...hist+proj]}, projected
   const proj=L.map((i,k)=>{let x=lv[k];const g=g0[k]??mk;return YP.map((y,t)=>{x*=1+mk+(g-mk)*Math.pow(S.conv,t+1);return x})});
   return {proj,mk};
 }
-function heatCell(s,d){if(d==null)return `<div style="color:var(--faint)"><b>${s>=0.0005?num(s*100):"–"}</b></div>`;const pp=d*100,a=Math.min(Math.abs(pp)/1.5,1);const r=pp>=0?Math.round(240-a*180):220,g=pp>=0?220:Math.round(240-a*180),b=Math.round(240-a*180);const col=a>0.5?"#fff":"var(--text)";return `<div style="background:rgba(${r},${g},${b},${(0.15+a*0.65).toFixed(2)});color:${col}" title="${(pp>0?'+':'')+pp.toFixed(2)} pp a/a"><b>${s>=0.0005?num(s*100):"–"}</b><small>${(pp>0?'+':pp<0?'−':'')+num(Math.abs(pp))}</small></div>`}
+function heatCell(s,d){if(d==null)return `<div style="color:var(--faint)"><b>${s>=0.0005?num(s*100):"–"}</b></div>`;const pp=d*100,a=Math.min(Math.abs(pp)/1.5,1);const r=pp>=0?Math.round(240-a*180):220,g=pp>=0?220:Math.round(240-a*180),b=Math.round(240-a*180);const col=a>0.5?"#fff":"var(--text)";return `<div style="background:rgba(${r},${g},${b},${(0.15+a*0.65).toFixed(2)});color:${col}" title="${(pp>0?'+':'')+pp.toFixed(2)} pp YoY"><b>${s>=0.0005?num(s*100):"–"}</b><small>${(pp>0?'+':pp<0?'−':'')+num(Math.abs(pp))}</small></div>`}
 function renderHeat(L,rows){
   const p=S.p,{proj,mk}=project(L,p);
   const hist=Y.map((y,k)=>L.map(i=>sum3(val(i,p,k)))), ht=hist.map(a=>a.reduce((x,y)=>x+y,0));
@@ -273,7 +273,7 @@ function renderHeat(L,rows){
   h+=R.map(r=>{const dd=r.q[4]-r.h[NY-1],A=[...r.h,...r.q],dl=k=>k>0&&(A[k-1]>=0.0005||A[k]>=0.0005)?A[k]-A[k-1]:null;return `<tr><td class="l nm">${esc(r.name)}</td>${r.h.slice(off).map((s,j)=>`<td class="c">${heatCell(s,dl(j+off))}</td>`).join("")}${r.q.map((s,t)=>`<td class="c p${t?'':' sepc'}">${heatCell(s,dl(NY+t))}</td>`).join("")}<td class="dd ${dd>0.002?'up':dd<-0.002?'dn':''}">${ppf(dd)}</td></tr>`}).join("");
   $("theat").innerHTML=h;
   $("o_conv").textContent=S.conv<=0.4?"rápida":S.conv>=0.75?"lenta":"media";
-  $("mktg").textContent=`Crecimiento reciente del mercado ${PN[p]}: ${(mk>=0?"+":"")+num(mk*100)}% a/a. Ventanas de 12 meses a ${asofTxt}.`;
+  $("mktg").textContent=`Crecimiento reciente del mercado ${PN[p]}: ${(mk>=0?"+":"")+num(mk*100)}% YoY. Ventanas de 12 meses a ${asofTxt}.`;
   $("t2").textContent=`Heatmap de participación ${PN[p]}, histórico y proyectado`;
   $("hnotes").innerHTML=["Quiebres de reporte que mueven cifras entre emisores: Nequi separado de Bancolombia desde 2025 y reportando directo desde sep-2026 (usa “Sumar Nequi a Bancolombia” para verlos juntos); Scotiabank Colpatria se integra a Davivienda desde nov-2026 (usa “Sumar Scotiabank Colpatria a Davivienda”); reclasificación de compras a retiros de Caja Social en nov-2022; Nu entra a los datos de la SFC en nov-2024.",...D.notas].map(esc).join("<br>");
 }
@@ -341,7 +341,7 @@ function render(){
   const sc=renderScen();
   const p=S.p, tot=rows.reduce((a,r)=>a+r.t,0), vis=rows.reduce((a,r)=>a+r.v[0],0), top3=rows.slice(0,3).reduce((a,r)=>a+r.sh,0);
   const fast=rows.filter(r=>r.sh>=0.01&&r.g!=null).sort((a,b)=>b.g-a.g)[0];
-  $("kpis").innerHTML=[[pct(vis/tot),`Visa en el mercado ${PN[p]}`],[pct(rows[0].sh),`${rows[0].i.name}, el emisor #1`],[pct(top3),"Concentración de los 3 primeros"],[fast?(fast.g>=0?"+":"")+num(fast.g*100,0)+"%":"–",fast?`${fast.i.name}, el que más crece (3m a/a)`:""]].map((k,j)=>`<div class="kpi" style="border-left-color:${["var(--visa)","var(--visa)","var(--amex)","var(--gold)"][j]}"><div class="kpi-lbl">${esc(k[1])}</div><div class="kpi-val">${k[0]}</div></div>`).join("");
+  $("kpis").innerHTML=[[pct(vis/tot),`Visa en el mercado ${PN[p]}`],[pct(rows[0].sh),`${rows[0].i.name}, el emisor #1`],[pct(top3),"Concentración de los 3 primeros"],[fast?(fast.g>=0?"+":"")+num(fast.g*100,0)+"%":"–",fast?`${fast.i.name}, el que más crece (3m YoY)`:""]].map((k,j)=>`<div class="kpi" style="border-left-color:${["var(--visa)","var(--visa)","var(--amex)","var(--gold)"][j]}"><div class="kpi-lbl">${esc(k[1])}</div><div class="kpi-val">${k[0]}</div></div>`).join("");
   $("sub").textContent=`Facturación con tarjeta en Colombia por emisor, 12 meses a ${asofTxt}. ${sc.cc?`En el escenario elegido, Mastercard pasa a Visa en crédito en ${sc.cc.y}.`:`En el escenario elegido, Visa mantiene el liderazgo en crédito hasta ${YP[4]}.`}`;
 }
 $("eyebrow").innerHTML=`Market Intelligence Report &nbsp;&middot;&nbsp; ${D.asof}`;

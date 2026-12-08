@@ -143,6 +143,8 @@ button.tab:disabled:hover{border-color:var(--border)}
 .mini-tip.show{opacity:1}
 #ytd-note:not(:empty)::before{content:" · "}
 #ytd-note{cursor:help}
+.trm{display:none;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
+.trm input{width:82px;font-family:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)}
 .qhead{font-size:13px;font-weight:700;color:var(--text);margin:30px 0 0;padding-top:14px;border-top:1px solid var(--border)}
 .qhead[style*="margin-top:6px"]{border-top:0;padding-top:0}
 .qsub{font-size:12px;color:var(--muted);margin-bottom:4px}
@@ -150,8 +152,8 @@ button.tab:disabled:hover{border-color:var(--border)}
 .cta.ghost{background:transparent;color:var(--visa)}
 .cta:hover{filter:brightness(1.1)}
 
-.takeaway{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.35;margin:1px 0 2px}
-.takeaway:empty{display:none}
+.tk{font-weight:600}
+.tk:not(:empty)::before{content:" · ";font-weight:400}
 .leg-dash{width:14px;height:0;border-top:2px dashed #94A3B8;flex-shrink:0}
 .scale-note{font-size:9.5px;color:var(--faint);margin:-14px 2px 10px}
 @media(max-width:768px){.scale-note{margin:2px 2px 10px}}
@@ -163,8 +165,13 @@ button.tab:disabled:hover{border-color:var(--border)}
 .logo-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:34px}
 /* Snapshot */
 .snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.snap-row{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:stretch}
-.snap-row #dms-card{margin:0}
+.snap-row{display:grid;grid-template-columns:2.4fr 1fr;gap:14px;align-items:stretch}
+.snap-row #dms-card{margin:0;padding:14px 16px}
+.snap-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
+.snap-msbox{text-align:right}
+.snap-msbox .snap-ms{margin:0;line-height:1}
+.snap-msdelta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:6px}
+.snap-msdelta .snap-sub{white-space:nowrap}
 @media(max-width:900px){.snap-row{grid-template-columns:1fr}}
 .snap-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
 .snap-ms{font-size:34px;font-weight:800;margin:5px 0 2px}
@@ -350,6 +357,11 @@ button.tab:disabled:hover{border-color:var(--border)}
   <button class="tab active" id="persona-btn-todos" onclick="setPersona('todos',this)">Todos</button>
   <button class="tab" id="persona-btn-natural" onclick="setPersona('natural',this)" disabled>Natural</button>
   <button class="tab" id="persona-btn-juridica" onclick="setPersona('juridica',this)" disabled>Jurídica</button>
+  <span class="sep"></span>
+  <span class="filter-label">Moneda</span>
+  <button class="tab active" id="cur-btn-COP" onclick="setCur('COP')">COP</button>
+  <button class="tab" id="cur-btn-USD" onclick="setCur('USD')">USD</button>
+  <label class="trm" id="trm-wrap" title="Tasa de cambio COP por USD (editable)">TRM <input id="trm-input" type="number" step="0.01" min="1" value="3920.46" onchange="setTrm(this.value)"></label>
   <span style="flex:1"></span>
   <span id="filter-note" style="font-size:11px;color:var(--faint)"></span>
   <div class="export-wrap" id="exportWrap">
@@ -362,10 +374,9 @@ button.tab:disabled:hover{border-color:var(--border)}
   </div>
 </div><!-- /filters -->
 </div><!-- /filters-bar -->
-<div class="scale-note">COP · B: billones · mil M: miles de millones · M: millones<span id="ytd-note" title="El año en curso no está completo: todos los años se comparan en el mismo tramo de meses. Para ver años completos, elige diciembre en el filtro Mes."></span></div>
+<div class="scale-note"><span class="cur">COP</span> · B: billones · mil M: miles de millones · M: millones<span id="ytd-note" title="El año en curso no está completo: todos los años se comparan en el mismo tramo de meses. Para ver años completos, elige diciembre en el filtro Mes."></span></div>
 
 <div id="view-dashboard">
-<div class="qhead" style="margin-top:6px">¿Cómo vamos?</div>
 <!-- VIZ 1 — MS 100% Horizontal Bar -->
 <div class="slabel">Snapshot</div>
 <div id="snap-mkt" style="margin-bottom:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 20px 14px;display:none">
@@ -387,8 +398,7 @@ button.tab:disabled:hover{border-color:var(--border)}
 <div class="slabel">Market Share</div>
 <div class="card" style="margin-top:0">
   <div class="card-title" id="ms-title">Evolución mensual del market share</div>
-  <div class="takeaway" id="tk-ms"></div>
-  <div class="card-sub">Participación porcentual sobre total de compras. Cada barra suma 100%.</div>
+  <div class="card-sub">Participación porcentual sobre total de compras. Cada barra suma 100%.<span class="tk" id="tk-ms"></span></div>
   <div class="leg-row">
     <span class="leg"><span class="leg-sq" style="background:var(--visa)"></span>Visa</span>
     <span class="leg"><span class="leg-sq" style="background:var(--mc)"></span>Mastercard</span>
@@ -398,66 +408,11 @@ button.tab:disabled:hover{border-color:var(--border)}
   <div class="chart-wrap" style="height:240px"><canvas id="msChart"></canvas></div>
 </div>
 
-<!-- VIZ desglose periodo -->
-<div class="slabel" id="periodo-label">Nacional vs Exterior</div>
-<div class="row-2s" id="periodo-row" style="grid-template-columns:1fr">
-  <div class="card" id="intl-card">
-    <div class="card-title">Nac. vs Ext.</div>
-    <div class="card-sub">Mix nacional vs exterior — último mes</div>
-    <div id="intl-body" style="margin-top:4px"></div>
-  </div>
-</div>
-
-<!-- VIZ 2 + 3 -->
-<div class="card" style="margin-top:0">
-  <div class="card-title">Facturación</div>
-  <div class="takeaway" id="tk-fact"></div>
-  <div class="card-sub">Monto compras nacionales, exterior y total por franquicia (COP)</div>
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-    <div class="leg-row" style="margin-bottom:0">
-      <span class="leg"><span class="leg-sq" style="background:var(--visa)"></span>Visa</span>
-      <span class="leg"><span class="leg-sq" style="background:var(--mc)"></span>Mastercard</span>
-    </div>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">
-      <button class="tab active" id="vol-tab-tot" onclick="setVolTab('tot',this)">Total</button>
-      <button class="tab" id="vol-tab-nal" onclick="setVolTab('nal',this)">Nacional</button>
-      <button class="tab" id="vol-tab-ext" onclick="setVolTab('ext',this)">Exterior</button>
-      <span style="width:1px;background:var(--border);margin:0 2px"></span>
-      <button class="tab" id="vol-period-mes" onclick="setVolPeriod('mensual',this)">Mensual</button>
-      <button class="tab active" id="vol-period-ano" onclick="setVolPeriod('anual',this)">Anual</button>
-    </div>
-  </div>
-  <div class="chart-wrap" style="height:190px"><canvas id="volChart"></canvas></div>
-</div>
-
-<!-- VIZ transacciones + tarjetas vigentes + ticket promedio (un solo card con tabs) -->
-<div class="card" style="margin-top:14px">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:2px">
-    <div>
-      <div class="card-title" id="txnvigtkt-title">Transacciones</div>
-        <div class="card-sub" id="txnvigtkt-sub">Transacciones crédito totales</div>
-    </div>
-    <div id="txnvigtkt-tabs" style="display:flex;gap:4px">
-      <button class="tab active" onclick="setTxnVigTab('txn',this)">Transacciones</button>
-      <button class="tab" onclick="setTxnVigTab('vig',this)">Tarjetas Vigentes</button>
-      <button class="tab" onclick="setTxnVigTab('tkt',this)">Ticket Promedio</button>
-      <button class="tab" onclick="setTxnVigTab('ext',this)">Exterior</button>
-    </div>
-  </div>
-  <div class="leg-row" id="txnvigtkt-legrow">
-    <span class="leg"><span class="leg-sq" style="background:var(--visa)"></span>Visa</span>
-    <span class="leg"><span class="leg-sq" style="background:var(--mc)"></span>Mastercard</span>
-    <span class="leg" id="txnvigtkt-yoy-visa" style="margin-left:auto"></span>
-    <span class="leg" id="txnvigtkt-yoy-mc"></span>
-  </div>
-  <div class="chart-wrap" style="height:220px"><canvas id="txnVigTktChart"></canvas></div>
-</div>
 <div class="card" style="margin-top:14px">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
     <div>
       <div class="card-title" id="yoy-title">Crecimiento YoY</div>
-      <div class="takeaway" id="tk-yoy"></div>
-      <div class="card-sub" id="yoy-sub">Crecimiento interanual · últimos 18 meses · basado en crédito</div>
+      <div class="card-sub" id="yoy-sub"><span class="sub-base">Crecimiento interanual · últimos 18 meses · basado en crédito</span><span class="tk" id="tk-yoy"></span></div>
     </div>
     <div style="display:flex;gap:4px;flex-wrap:wrap">
       <button class="tab active" id="yoy-tab-fact" onclick="setYoyTab('fact',this)">Facturación</button>
@@ -475,41 +430,60 @@ button.tab:disabled:hover{border-color:var(--border)}
   <div class="chart-wrap" style="height:220px"><canvas id="yoyChart"></canvas></div>
 </div>
 
-
-<!-- VIZ salud de cartera -->
-<div class="slabel">Adquisición de Tarjetas</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:0;align-items:start;grid-auto-rows:auto" id="cartera-grid">
-<div class="card" style="margin-top:0;grid-column:1/-1">
-  <div class="card-title">Adquisición Neta</div>
-  <div class="takeaway" id="tk-adq"></div>
-  <div class="card-sub">Tarjetas Vigentes mes actual − mes anterior · positivo = crecimiento neto</div>
-  <div class="leg-row">
+<div class="slabel">Métricas</div>
+<div class="card" style="margin-top:0">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+    <div>
+      <div class="card-title" id="txnvigtkt-title">Facturación</div>
+      <div class="card-sub" id="txnvigtkt-sub"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <div id="txnvigtkt-tabs" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="tab active" data-t="fact" onclick="setTxnVigTab('fact',this)">Facturación</button>
+        <button class="tab" data-t="txn" onclick="setTxnVigTab('txn',this)">Transacciones</button>
+        <button class="tab" data-t="vig" onclick="setTxnVigTab('vig',this)">Tarjetas Vigentes</button>
+        <button class="tab" data-t="tkt" onclick="setTxnVigTab('tkt',this)">Ticket Promedio</button>
+        <button class="tab" data-t="adq" onclick="setTxnVigTab('adq',this)">Adquisición Neta</button>
+      </div>
+      <div id="metric-scope" style="display:flex;gap:4px">
+        <button class="tab active" data-s="tot" onclick="setMetricScope('tot',this)">Total</button>
+        <button class="tab" data-s="nal" onclick="setMetricScope('nal',this)">Nacional</button>
+        <button class="tab" data-s="ext" onclick="setMetricScope('ext',this)">Exterior</button>
+      </div>
+    </div>
+  </div>
+  <div class="leg-row" id="txnvigtkt-legrow">
     <span class="leg"><span class="leg-sq" style="background:var(--visa)"></span>Visa</span>
     <span class="leg"><span class="leg-sq" style="background:var(--mc)"></span>Mastercard</span>
+    <span class="leg" id="txnvigtkt-yoy-visa" style="margin-left:auto"></span>
+    <span class="leg" id="txnvigtkt-yoy-mc"></span>
   </div>
-  <div class="chart-wrap" style="height:220px"><canvas id="velAdqChart"></canvas></div>
+  <div class="chart-wrap" style="height:260px"><canvas id="txnVigTktChart"></canvas></div>
 </div>
+
+<!-- VIZ desglose periodo -->
+<div class="slabel" id="periodo-label">Nacional vs Exterior</div>
+<div class="row-2s" id="periodo-row" style="grid-template-columns:1fr">
+  <div class="card" id="intl-card">
+    <div class="card-title">Nac. vs Ext.</div>
+    <div class="card-sub">Mix nacional vs exterior — último mes</div>
+    <div id="intl-body" style="margin-top:4px"></div>
+  </div>
 </div>
-<!-- /cartera-grid -->
-
-<!-- (Snapshot comparativo duplicado eliminado) -->
 
 
-<div class="qhead">¿Quién lo explica?</div>
 <!-- VIZ contribución por banco -->
 <div class="slabel">Contribución al Δ MS</div>
 <div class="row-2s">
   <div class="card">
     <div class="logo-head"><span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:16px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:16px"></span><div class="card-title" style="margin:0">Top bancos por ganancia/pérdida de MS</div></div>
-    <div class="takeaway" id="tk-contrib-visa"></div>
-    <div class="card-sub" id="contrib-banco-visa-sub">Δpp vs período anterior</div>
+    <div class="card-sub" id="contrib-banco-visa-sub"><span class="sub-base">Δpp vs período anterior</span><span class="tk" id="tk-contrib-visa"></span></div>
     <div id="contrib-banco-visa"></div>
     <div class="chart-wrap" style="height:320px;margin-top:14px"><canvas id="waterfallVisaChart"></canvas></div>
   </div>
   <div class="card">
     <div class="logo-head"><span class="flogo"><img class="lt" src="assets/mc-logo.png" alt="Mastercard" style="height:34px"><img class="dk" src="assets/mc-logo-dark.png" alt="Mastercard" style="height:34px"></span><div class="card-title" style="margin:0">Top bancos por ganancia/pérdida de MS</div></div>
-    <div class="takeaway" id="tk-contrib-mc"></div>
-    <div class="card-sub" id="contrib-banco-mc-sub">Δpp vs período anterior</div>
+    <div class="card-sub" id="contrib-banco-mc-sub"><span class="sub-base">Δpp vs período anterior</span><span class="tk" id="tk-contrib-mc"></span></div>
     <div id="contrib-banco-mc"></div>
     <div class="chart-wrap" style="height:320px;margin-top:14px"><canvas id="waterfallMcChart"></canvas></div>
   </div>
@@ -522,8 +496,7 @@ button.tab:disabled:hover{border-color:var(--border)}
     <div class="card-title" style="margin-bottom:0">Top Bancos</div>
     <button id="banco-toggle" onclick="toggleBancos()" style="font-size:10px;color:var(--visa);background:none;border:none;cursor:pointer;padding:0;font-weight:600;white-space:nowrap">↓ Ver todos los bancos</button>
   </div>
-  <div class="takeaway" id="tk-bancos"></div>
-  <div class="card-sub">Top 10 bancos por volumen · apilado por franquicia · período seleccionado</div>
+  <div class="card-sub">Top 10 bancos por volumen · apilado por franquicia · período seleccionado<span class="tk" id="tk-bancos"></span></div>
   <div class="leg-row">
     <span class="leg"><span class="leg-sq" style="background:var(--visa)"></span>Visa</span>
     <span class="leg"><span class="leg-sq" style="background:var(--mc)"></span>Mastercard</span>
@@ -540,8 +513,7 @@ button.tab:disabled:hover{border-color:var(--border)}
     <div class="card-title" style="margin-bottom:0">Mapa de Calor</div>
     <button id="heatmap-toggle" onclick="toggleHeatmap()" style="font-size:10px;color:var(--visa);background:none;border:none;cursor:pointer;padding:0;font-weight:600;white-space:nowrap">↓ Ver top 25</button>
   </div>
-  <div class="takeaway" id="tk-heat"></div>
-  <div class="card-sub">Δpp YoY por banco · verde = ganó · rojo = perdió · Top 10 + Otros agrupados · "Ver top 25" para desagregar</div>
+  <div class="card-sub">Δ pp YoY de participación por banco · verde azulado = ganó · naranja = perdió · Top 10 + Otros agrupados · "Ver top 25" para desagregar<span class="tk" id="tk-heat"></span></div>
   <div id="heatmap-franq-tabs" style="display:flex;gap:4px;margin-bottom:10px">
     <button class="tab active" onclick="setHeatmapFranq('TOTAL',this)">Total mercado</button>
     <button class="tab" onclick="setHeatmapFranq('VISA',this)">Visa</button>
@@ -581,8 +553,7 @@ button.tab:disabled:hover{border-color:var(--border)}
 <div class="slabel" style="margin-top:28px">Concentración de Emisores</div>
 <div class="card" style="margin-top:14px">
   <div class="card-title">Top Emisores</div>
-  <div class="takeaway" id="tk-hhi"></div>
-  <div class="card-sub">¿Qué tan dependiente es cada franquicia de sus principales emisores? Share de cada banco dentro del volumen total · Δpp vs año anterior · El <strong>índice HHI</strong> mide concentración: cercano a 0 = muchos emisores con peso similar (saludable) · cercano a 10.000 = un solo emisor domina (riesgo alto)</div>
+  <div class="card-sub">¿Qué tan dependiente es cada franquicia de sus principales emisores? Share de cada banco dentro del volumen total · Δpp vs año anterior · El <strong>índice HHI</strong> mide concentración: cercano a 0 = muchos emisores con peso similar (saludable) · cercano a 10.000 = un solo emisor domina (riesgo alto)<span class="tk" id="tk-hhi"></span></div>
   <div id="hhi-risk-summary" style="font-size:10.5px;color:var(--muted);margin:4px 0 12px;line-height:1.5"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
     <div><div class="logo-head"><span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:15px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:15px"></span><span style="font-size:11px;font-weight:700;color:var(--muted)">top 10 emisores</span></div><div id="hhi-bars-visa"></div></div>
@@ -650,8 +621,7 @@ button.tab:disabled:hover{border-color:var(--border)}
 
   <div class="card" style="margin-top:14px">
     <div class="card-title">Ratio Vigentes V/MC</div>
-    <div class="takeaway" id="tk-ratio"></div>
-    <div class="card-sub">Vigentes Visa ÷ MC · >1.0x Visa lidera · <1.0x MC lidera · indicador de brecha de portafolio</div>
+    <div class="card-sub">Vigentes Visa ÷ MC · >1.0x Visa lidera · <1.0x MC lidera · indicador de brecha de portafolio<span class="tk" id="tk-ratio"></span></div>
     <div class="chart-wrap" style="height:300px"><canvas id="ratioVigChart"></canvas></div>
   </div>
 
@@ -772,7 +742,7 @@ button.tab:disabled:hover{border-color:var(--border)}
     <div style="grid-column:1/-1;font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--faint);text-transform:uppercase;padding-top:8px;border-top:1px solid var(--border)">Actividad</div>
     <div class="card" style="margin-top:0;grid-column:1/-1">
       <div class="card-title">Gasto por Tarjeta</div>
-      <div class="card-sub">Facturación / vigentes por franquicia · COP miles por tarjeta</div>
+      <div class="card-sub">Facturación / vigentes por franquicia · <span class="cur">COP</span> por tarjeta</div>
       <div class="chart-wrap" style="height:220px"><canvas id="cohortRentChart"></canvas></div>
     </div>
     <div class="card" style="margin-top:0;grid-column:1/-1">
@@ -1015,7 +985,8 @@ let bancosShowAll = false;
 let volTab = "tot";
 let volPeriod = "anual";
 let yoyTab = "fact";
-let txnVigTktTab = "txn";
+let txnVigTktTab = "fact";
+let metricScope = "tot";
 let currentPageTab = "dashboard";
 let projMetric = "fact";
 let CHARTS = {};
@@ -1113,11 +1084,12 @@ function fmtAx(x, d) { return x == null ? "—" : x.toLocaleString("es-CO",{maxi
 function fmtCOP(n, d) {
   if (n == null || isNaN(n) || n === 0) return "—";
   const a = Math.abs(n);
-  if (a >= 1e12) return "$" + fmtNum(n/1e12, d ?? 1) + " B";
-  if (a >= 1e9)  return "$" + fmtNum(n/1e9,  d ?? 1) + " mil M";
-  if (a >= 1e6)  return "$" + fmtNum(n/1e6,  d ?? 1) + " M";
-  if (a >= 1e3)  return "$" + fmtNum(n/1e3,  0) + " mil";
-  return "$" + fmtNum(n, 0);
+  const $ = CUR === "USD" ? "US$" : "$";
+  if (a >= 1e12) return $ + fmtNum(n/1e12, d ?? 1) + " B";
+  if (a >= 1e9)  return $ + fmtNum(n/1e9,  d ?? 1) + " mil M";
+  if (a >= 1e6)  return $ + fmtNum(n/1e6,  d ?? 1) + " M";
+  if (a >= 1e3)  return $ + fmtNum(n/1e3,  0) + " mil";
+  return $ + fmtNum(n, 0);
 }
 function fmtB(n) { return fmtCOP(n); }
 function fmtCnt(v) {
@@ -1131,10 +1103,11 @@ function fmtCnt(v) {
 function chartScale(vals, kind="cop") {
   const mx = Math.max(...vals.filter(v=>v!=null&&!isNaN(v)).map(Math.abs), 1);
   const cop = kind === "cop";
-  if (mx >= 1e12) return {div:1e12, sfx:" B",     unit: cop ? "COP billones (B)" : "billones"};
-  if (mx >= 1e9)  return {div:1e9,  sfx:" mil M", unit: cop ? "COP miles de millones (mil M)" : "miles de millones (mil M)"};
-  if (mx >= 1e6)  return {div:1e6,  sfx:" M",     unit: cop ? "COP millones (M)" : "millones (M)"};
-  return {div:1, sfx:"", unit: cop ? "COP" : ""};
+  if (mx >= 1e12) return {div:1e12, sfx:" B",     unit: cop ? CUR+" billones (B)" : "billones"};
+  if (mx >= 1e9)  return {div:1e9,  sfx:" mil M", unit: cop ? CUR+" miles de millones (mil M)" : "miles de millones (mil M)"};
+  if (mx >= 1e6)  return {div:1e6,  sfx:" M",     unit: cop ? CUR+" millones (M)" : "millones (M)"};
+  if (mx >= 1e3)  return {div:1e3,  sfx:" mil",   unit: cop ? CUR+" miles" : "miles"};
+  return {div:1, sfx:"", unit: cop ? CUR : ""};
 }
 function axTitle(t) { return {display: !!t, text: t, font:{size:10}, color: cv("--muted")}; }
 function viewPeriods(periods, fullHistory) {
@@ -1277,7 +1250,23 @@ function filtered() {
 // residuo (total - jurídica). Si una fila no trae el campo _JUR (p.ej. filas
 // de franquicias/indicadores sin desglose disponible), se cae de vuelta al
 // total sin filtrar en vez de tratarlo como 0.
+// ── Moneda: COP (por defecto) o USD con TRM editable ──────────────────────────
+let CUR = "COP", TRM = 3920.46;
+const MONEY_FIELDS = new Set(["MTO_COMPRAS_NAL","MTO_COMPRAS_EXT","MTO_COMPRAS_CREDITO","SALDO_CARTERA","CUPO_NO_UTILIZADO",
+  "INTERESES_CORRIENTES","INTERESES_MORA","CASTIGOS_TOTAL","CASTIGOS_CAPITAL","CASTIGOS_OTROS"]);
+function setCur(c) {
+  CUR = c;
+  ["COP","USD"].forEach(k => document.getElementById("cur-btn-"+k)?.classList.toggle("active", k === c));
+  const w = document.getElementById("trm-wrap"); if (w) w.style.display = c === "USD" ? "inline-flex" : "none";
+  document.querySelectorAll(".cur").forEach(e => e.textContent = c);
+  renderAll();
+}
+function setTrm(v) { const x = parseFloat(String(v).replace(",", ".")); if (x > 0) { TRM = x; if (CUR === "USD") renderAll(); } }
 function personaVal(r, field) {
+  const v = personaValBase(r, field);
+  return (CUR === "USD" && MONEY_FIELDS.has(field)) ? v / TRM : v;
+}
+function personaValBase(r, field) {
   const raw = r[field] || 0;
   if (currentPersona === "todos" || currentTipo !== "credito") return raw;
   const jur = r[field + "_JUR"];
@@ -1373,8 +1362,8 @@ function setTipo(tipo, el) {
   // Update subtitles
   const volSub = document.getElementById("vol-sub");
   if (volSub) volSub.textContent = tipo !== "credito"
-    ? "Facturación débito por franquicia · COP"
-    : "Facturación crédito por franquicia · COP";
+    ? "Facturación débito por franquicia · " + CUR
+    : "Facturación crédito por franquicia · " + CUR;
   updateYoySub();
   updatePersonaAvailability();
   renderAll();
@@ -1423,7 +1412,7 @@ function updateYoySub() {
   const yoySub = document.getElementById("yoy-sub");
   if (!yoySub) return;
   const isAnual = currentView === "anual";
-  yoySub.textContent =
+  (yoySub.querySelector(".sub-base") || yoySub).textContent =
       currentTipo === "total"  ? "Variación anual · Visa vs Mastercard · crédito + débito combinado"
     : currentTipo === "debito" ? "Variación anual · Visa vs Mastercard · débito (proxy TII)"
     :                     (isAnual ? "Crecimiento interanual · histórico completo" : "Crecimiento interanual · últimos 18 meses");
@@ -1504,7 +1493,6 @@ function renderAll() {
   const {map:vMap, periods:vPeriods} = buildPeriod(rows, volPeriod);
 
   renderMSChart(map, periods);
-  renderVolChart(vMap, vPeriods);
   renderYoY(rows);
   renderTxnVigTkt(cMap, cPeriods);
   // Contribución: comparar contra el MISMO período del año anterior (YoY),
@@ -1524,7 +1512,6 @@ function renderAll() {
   // (Exterior ahora vive como tab dentro de renderTxnVigTkt)
   renderCartera(cMap, cPeriods);
   renderCohortRent(rows, cMap, cPeriods);
-  renderVelAdq(mMap, mPeriods);
   renderRatioVig(mMap, mPeriods);
   renderContribBancos(rows, ultimo, contribPrev);
   const {map:yoyAM2} = buildPeriod(rowsBanco, "anual");
@@ -1584,7 +1571,7 @@ function renderTakeaways() {
     const hasV = !!fm[u]?.VISA, hasM = !!fm[u]?.MASTERCARD, both = hasV && hasM;
     tkSet("tk-ms", both ? `Visa ${fmtNum(ms(u,"VISA"))}% (${ppT(ms(u,"VISA")-ms(p,"VISA"))}) · Mastercard ${fmtNum(ms(u,"MASTERCARD"))}% (${ppT(ms(u,"MASTERCARD")-ms(p,"MASTERCARD"))})` : "");
     const gV = both ? gr("VISA", d => d.mto_tot) : null, gM = both ? gr("MASTERCARD", d => d.mto_tot) : null;
-    tkSet("tk-fact", (gV!=null && gM!=null) ? `Crecimiento a/a: Visa ${pcT(gV)} · Mastercard ${pcT(gM)}` : "");
+    tkSet("tk-fact", (gV!=null && gM!=null) ? `YoY: Visa ${pcT(gV)} · Mastercard ${pcT(gM)}` : "");
     const MET = {fact: d => d.mto_tot, txn: d => (d.num_nal||0)+(d.num_ext||0), vig: d => d.vigentes||0,
                  tkt: d => d.num_nal>0 ? d.mto_nal/d.num_nal : null, ext: d => d.mto_ext||0};
     if (both && MET[yoyTab] && !(yoyTab==="ext" && currentTipo!=="credito")) {
@@ -1616,15 +1603,15 @@ function renderTakeaways() {
       const delta = f => banks.concat(Object.keys(B[p]||{})).filter((b,i,a) => a.indexOf(b)===i)
         .map(b => [b, bv(u,b,f)/MK[u]*100 - (MK[p] ? bv(p,b,f)/MK[p]*100 : 0)]).sort((x,y) => y[1]-x[1]);
       const upDown = d => { const t = d[0], z = d[d.length-1], o = [];
-        if (t && t[1] > 0.005) o.push(`Suma más: ${fmtBank(t[0])} (${ppT2(t[1])})`);
-        if (z && z[1] < -0.005) o.push(`Resta más: ${fmtBank(z[0])} (${ppT2(z[1])})`);
+        if (t && t[1] > 0.005) o.push(`Suma más: ${fmtBank(t[0])} (${ppT(t[1])})`);
+        if (z && z[1] < -0.005) o.push(`Resta más: ${fmtBank(z[0])} (${ppT(z[1])})`);
         return o.join(" · "); };
       tkSet("tk-contrib-visa", hasV && MK[p] ? upDown(delta("VISA")) : "");
       tkSet("tk-contrib-mc", hasM && MK[p] ? upDown(delta("MASTERCARD")) : "");
       if (MK[p]) {
         const hf = heatmapFranq === "TOTAL" ? null : heatmapFranq;
         const d = banks.filter(b => B[p]?.[b]).map(b => [b, bv(u,b,hf)/MK[u]*100 - bv(p,b,hf)/MK[p]*100]).sort((x,y) => y[1]-x[1]);
-        tkSet("tk-heat", d.length ? `Más gana: ${fmtBank(d[0][0])} (${ppT2(d[0][1])}) · Más pierde: ${fmtBank(d[d.length-1][0])} (${ppT2(d[d.length-1][1])})` : "");
+        tkSet("tk-heat", d.length ? `Más gana: ${fmtBank(d[0][0])} (${ppT(d[0][1])}) · Más pierde: ${fmtBank(d[d.length-1][0])} (${ppT(d[d.length-1][1])})` : "");
       } else tkSet("tk-heat", "");
       const top1 = f => { const t = banks.reduce((s,b) => s+bv(u,b,f), 0); if (!t) return null; const b = banks.slice().sort((x,y) => bv(u,y,f)-bv(u,x,f))[0]; return [b, bv(u,b,f)/t*100]; };
       const tv = top1("VISA"), tm = top1("MASTERCARD");
@@ -1633,7 +1620,7 @@ function renderTakeaways() {
     const vig = (k,f) => fm[k]?.[f]?.vigentes || 0;
     if (both && vig(p,"VISA") && vig(p,"MASTERCARD")) {
       const sg = x => (x>0?"+":x<0?"−":"") + fmtCnt(Math.abs(x));
-      tkSet("tk-adq", `Tarjetas netas a/a: Visa ${sg(vig(u,"VISA")-vig(p,"VISA"))} · Mastercard ${sg(vig(u,"MASTERCARD")-vig(p,"MASTERCARD"))}`);
+      tkSet("tk-adq", `Tarjetas netas YoY: Visa ${sg(vig(u,"VISA")-vig(p,"VISA"))} · Mastercard ${sg(vig(u,"MASTERCARD")-vig(p,"MASTERCARD"))}`);
       tkSet("tk-ratio", `${fmtNum(vig(u,"VISA")/vig(u,"MASTERCARD"),2)}x hoy · ${fmtNum(vig(p,"VISA")/vig(p,"MASTERCARD"),2)}x en ${p}`);
     } else { tkSet("tk-adq", ""); tkSet("tk-ratio", ""); }
   } catch (e) { console.warn("takeaways", e); ids.forEach(i => tkSet(i, "")); }
@@ -2985,7 +2972,7 @@ function renderCohortRent(rows, map, periods) {
       },
       scales:{
         x:{ticks:{font:{size:9},maxRotation:45},grid:{color:cv("--grid")}},
-        y:{title:axTitle("COP por tarjeta"),ticks:{callback:v=>fmtCOP(v*1000),font:{size:9}},grid:{color:cv("--grid")}}
+        y:{title:axTitle(CUR+" por tarjeta"),ticks:{callback:v=>fmtCOP(v*1000),font:{size:9}},grid:{color:cv("--grid")}}
       },
       animation:{duration:300}
     }
@@ -3084,8 +3071,9 @@ function renderHeatmap(rows) {
     .filter(b => allData[b])
     .sort((a,b) => (allData[b]?.[lastM]||0) - (allData[a]?.[lastM]||0));
 
+  const hmLogo = heatmapFranq === "VISA" ? `<span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:13px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:13px"></span>` : heatmapFranq === "MASTERCARD" ? `<span class="flogo"><img class="lt" src="assets/mc-logo.png" alt="Mastercard" style="height:26px"><img class="dk" src="assets/mc-logo-dark.png" alt="Mastercard" style="height:26px"></span>` : "";
   let tableHTML = `<table style="border-collapse:collapse;font-size:10px;width:100%;border-spacing:0 2px">`;
-  tableHTML += `<tr><th style="text-align:left;padding:3px 6px;min-width:120px;font-size:10px;color:var(--muted);position:sticky;left:0;z-index:2;background:var(--card-bg,#fff)">Banco</th>`;
+  tableHTML += `<tr><th style="text-align:left;padding:3px 6px;min-width:120px;font-size:10px;color:var(--muted);position:sticky;left:0;z-index:2;background:var(--card-bg,#fff)"><span style="display:inline-flex;align-items:center;gap:8px">${hmLogo}Banco</span></th>`;
   for (const mo of displayMonths) {
     tableHTML += `<th style="text-align:center;padding:2px;color:var(--muted);white-space:nowrap">${mo.slice(0,7)}</th>`;
   }
@@ -3166,14 +3154,13 @@ function renderHeatmap(rows) {
       } else {
         // Paleta divergente suave: verde = ganó participación, rojo = perdió
         const intensity=Math.min(Math.abs(diff)/1.5,1);
-        const bg = diff>=0 ? `rgba(18,140,86,${(0.08+intensity*0.62).toFixed(2)})` : `rgba(196,50,40,${(0.08+intensity*0.62).toFixed(2)})`;
+        const bg = diff>=0 ? `rgba(13,148,136,${(0.10+intensity*0.60).toFixed(2)})` : `rgba(234,124,22,${(0.10+intensity*0.60).toFixed(2)})`;
         const textCol=intensity>0.6?'#fff':'var(--text)';
         const wMuted=intensity>0.6?'rgba(255,255,255,0.7)':'var(--muted)';
         const _w=mktByMonth[mo]>0?(allData[bank]?.[mo]||0)/mktByMonth[mo]*100:null;
         const _ws=_w!=null?_w.toFixed(1)+'pp':'';
-        tableHTML+=`<td style="text-align:center;padding:4px 3px;background:${bg};border-radius:4px;line-height:1.2;vertical-align:middle;border-left:2px solid var(--card)" title="${diff>0?'+':''}${diff.toFixed(2)}pp Δ${_ws?' · '+_ws+' peso':''}">` +
+        tableHTML+=`<td style="text-align:center;padding:4px 3px;background:${bg};border-radius:4px;line-height:1.2;vertical-align:middle;border-left:2px solid var(--card)" title="Δ ${diff>0?'+':''}${fmtNum(diff,1)} pp${_w!=null?' · participación '+fmtNum(_w,1)+'%':''}">` +
           `<div style="font-size:11px;font-weight:700;color:${textCol}">${diff>0?'+':''}${fmtNum(diff,1)}</div>` +
-          (_ws?`<div style="font-size:8.5px;color:${wMuted};font-weight:500">${_ws.replace('pp','% peso').replace('.',',')}</div>`:'') +
           `</td>`;
       }
     }
@@ -3662,171 +3649,92 @@ function renderYoY(rows) {
 // ── Transacciones + Tarjetas Vigentes ────────────────────────────────────────
 function setTxnVigTab(t, el) {
   txnVigTktTab = t;
-  document.querySelectorAll("#txnvigtkt-tabs .tab").forEach(b => b.classList.remove("active"));
-  el.classList.add("active");
   const rows = filtered();
   const { map, periods } = buildPeriod(rows, currentView);
   renderTxnVigTkt(map, periods);
   renderTakeaways();
 }
 
+function setMetricScope(s, el) {
+  metricScope = s;
+  document.querySelectorAll("#metric-scope .tab").forEach(b => b.classList.toggle("active", b.dataset.s === s));
+  const { map, periods } = buildPeriod(filtered(), currentView);
+  renderTxnVigTkt(map, periods);
+}
+// Gráfico de métricas: Facturación, Transacciones, Tarjetas Vigentes, Ticket Promedio y Adquisición Neta.
+// Toggle Total / Nacional / Exterior (solo crédito y solo para facturación, transacciones y ticket).
+// Siempre muestra toda la historia disponible (respeta el filtro de año).
 function renderTxnVigTkt(map, periods) {
-  const last = viewPeriods(periods);
-  const labels = viewLabels(periods);
-
-  function yoyLabel(vals) {
-    const lag = currentView === "anual" ? 1 : 12;   // anual: vs año anterior · mensual: vs mismo mes del año anterior
-    if (vals.length < lag + 1) return null;
-    const cur = vals[vals.length-1], prev = vals[vals.length-1-lag];
-    if (!prev || !cur) return null;
-    return (cur/prev - 1) * 100;
-  }
-  function yoyHtml(v, prefix) {
-    if (v == null) return "";
-    const cls = v > 0 ? "chip-up" : v < 0 ? "chip-down" : "chip-neu";
-    return `${prefix}: <span class="chip ${cls}">${v>0?"+":""}${fmtNum(v,1)}%</span>`;
-  }
-
-  const titles = {txn:"Transacciones", vig:"Tarjetas Vigentes", tkt:"Ticket Promedio", ext:"Exterior"};
-  const subs = {
-    txn: currentTipo === "credito" ? "Transacciones crédito" : currentTipo === "debito" ? "Transacciones débito" : "Transacciones crédito + débito",
-    vig: currentTipo === "credito" ? "Stock al corte · crédito" : currentTipo === "debito" ? "Stock al corte · débito" : "Stock al corte · crédito + débito",
-    tkt: "Facturación nac. / transacciones · COP miles",
-    ext: "Compras exterior / Facturación total · solo crédito · indicador de viajes internacionales",
+  const t = txnVigTktTab;
+  const scopeOk = currentTipo === "credito" && ["fact","txn","tkt"].includes(t);
+  const sc = scopeOk ? metricScope : "tot";
+  document.querySelectorAll("#metric-scope .tab").forEach(b => {
+    b.disabled = !scopeOk && b.dataset.s !== "tot";
+    b.classList.toggle("active", b.dataset.s === sc);
+  });
+  document.querySelectorAll("#txnvigtkt-tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+  const last = viewPeriods(periods, true).length ? viewPeriods(periods, true) : periods;
+  const labels = last.map(p => p.slice(0,7));
+  const F = {
+    fact: d => sc==="nal" ? d.mto_nal : sc==="ext" ? d.mto_ext : d.mto_tot,
+    txn:  d => sc==="nal" ? d.num_nal : sc==="ext" ? d.num_ext : (d.num_nal||0)+(d.num_ext||0),
+    tkt:  d => sc==="nal" ? (d.num_nal>0 ? d.mto_nal/d.num_nal : null)
+             : sc==="ext" ? (d.num_ext>0 ? d.mto_ext/d.num_ext : null)
+             : ((d.num_nal||0)+(d.num_ext||0))>0 ? d.mto_tot/((d.num_nal||0)+(d.num_ext||0)) : null,
+    vig:  d => d.vigentes||0,
   };
-  document.getElementById("txnvigtkt-title").textContent = titles[txnVigTktTab];
-  document.getElementById("txnvigtkt-sub").textContent = subs[txnVigTktTab];
-  const yoyVisaEl = document.getElementById("txnvigtkt-yoy-visa");
-  const yoyMcEl = document.getElementById("txnvigtkt-yoy-mc");
-  // El tab Exterior dibuja su propia leyenda dentro del canvas (puede tener
-  // más de 2 franquicias activas) — se oculta la leyenda estática Visa/MC.
-  const legRowEl = document.getElementById("txnvigtkt-legrow");
-  if (legRowEl) legRowEl.style.display = txnVigTktTab === "ext" ? "none" : "";
-
-  if (txnVigTktTab === "txn") {
-    const rawVT = last.map(p => (map[p]?.VISA?.num_nal||0) + (map[p]?.VISA?.num_ext||0));
-    const rawMT = last.map(p => (map[p]?.MASTERCARD?.num_nal||0) + (map[p]?.MASTERCARD?.num_ext||0));
-    const scT = chartScale([...rawVT, ...rawMT], "count");
-    mkChart("txnVigTktChart", {
-      type: "line",
-      data: { labels, datasets: [
-        {label:"Visa",       data:rawVT.map(v=>+(v/scT.div).toFixed(2)), borderColor:VISA, backgroundColor:VISA+"18", fill:true, pointRadius:0, tension:0, borderWidth:2},
-        {label:"Mastercard", data:rawMT.map(v=>+(v/scT.div).toFixed(2)), borderColor:MC,   backgroundColor:MC+"18",   fill:true, pointRadius:0, tension:0, borderWidth:2},
-      ]},
-      options: {
-        responsive:true, maintainAspectRatio:false,
-        layout:{padding:{top:10,right:10,bottom:2,left:2}},
-        interaction:{mode:"index",intersect:false},
-        plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{
-          label: c => `${c.dataset.label}: ${fmtAx(c.parsed.y,2)}${scT.sfx} transacciones`
-        }}},
-        scales:{
-          x:{ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:20,font:{size:9}},grid:{display:false}},
-          y:{grace:"8%",title:axTitle(scT.unit ? "transacciones, "+scT.unit : "transacciones"),ticks:{callback:v=>fmtAx(v)+scT.sfx,font:{size:9}},grid:{color:cv("--grid")}}
-        }
+  const series = f => {
+    if (t === "adq") { const v = last.map(p => map[p]?.[f]?.vigentes || null); return v.map((x,i) => (i && x!=null && v[i-1]!=null) ? x - v[i-1] : null); }
+    return last.map(p => { const d = map[p]?.[f]; if (!d) return null; const x = F[t](d); return (x==null || x===0) ? null : x; });
+  };
+  const rV = series("VISA"), rM = series("MASTERCARD");
+  const tipoTxt = currentTipo === "credito" ? "crédito" : currentTipo === "debito" ? "débito" : "crédito + débito";
+  const scTxt = sc === "nal" ? "nacional" : sc === "ext" ? "exterior" : "total";
+  const titles = {fact:"Facturación", txn:"Transacciones", vig:"Tarjetas Vigentes", tkt:"Ticket Promedio", adq:"Adquisición Neta"};
+  const subs = {
+    fact: `Monto de compras ${scTxt} · ${tipoTxt} · ${CUR}`,
+    txn:  `Número de compras ${scTxt} · ${tipoTxt}`,
+    vig:  `Stock de tarjetas al corte · ${tipoTxt}`,
+    tkt:  `Facturación / transacciones ${scTxt} · ${tipoTxt} · ${CUR}`,
+    adq:  `Tarjetas vigentes netas vs período anterior · ${tipoTxt}`,
+  };
+  document.getElementById("txnvigtkt-title").textContent = titles[t];
+  const subEl = document.getElementById("txnvigtkt-sub");
+  if (subEl) subEl.textContent = subs[t] + (!scopeOk && currentTipo !== "credito" && ["fact","txn","tkt"].includes(t) ? " · Nacional/Exterior solo en crédito" : "");
+  // Escala y formato
+  const isMoney = t === "fact", isTkt = t === "tkt";
+  const scl = isTkt ? {div:1, sfx:"", unit:CUR+" por transacción"} : chartScale([...rV, ...rM], isMoney ? "cop" : "count");
+  const toY = v => v == null ? null : +(v / scl.div).toFixed(3);
+  const fmtV = v => v == null ? "—" : isTkt ? fmtCOP(v) : isMoney ? fmtCOP(v) : (t==="adq" && v>0 ? "+" : "") + fmtCnt(v);
+  const isBar = t === "fact" || t === "adq";
+  const ds = (lbl, data, col) => isBar
+    ? {label:lbl, data:data.map(toY), _raw:data, backgroundColor: t==="adq" ? data.map(v => v!=null && v<0 ? col+"66" : col+"CC") : col+"CC", borderWidth:0, categoryPercentage:0.8, barPercentage:0.9}
+    : {label:lbl, data:data.map(toY), _raw:data, borderColor:col, backgroundColor:col+"18", fill:t!=="tkt", pointRadius:0, pointHoverRadius:4, tension:0.25, borderWidth:2, spanGaps:true};
+  mkChart("txnVigTktChart", {
+    type: isBar ? "bar" : "line",
+    data: { labels, datasets: [ds("Visa", rV, VISA), ds("Mastercard", rM, MC)] },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{top:10,right:10,bottom:2,left:2}},
+      interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{
+        label: c => `${c.dataset.label}: ${fmtV(c.dataset._raw[c.dataIndex])}`
+      }}},
+      scales:{
+        x:{ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:16,font:{size:9}},grid:{display:false}},
+        y:{grace:"8%", title:axTitle(isTkt ? scl.unit : (t==="fact" ? scl.unit : (scl.unit ? (t==="txn"?"transacciones, ":"tarjetas, ")+scl.unit : (t==="txn"?"transacciones":"tarjetas")))),
+           ticks:{callback:v => isTkt ? fmtCOP(v) : (isMoney ? (CUR==="USD"?"US$":"$") : "") + fmtAx(v) + scl.sfx, font:{size:9}}, grid:{color:cv("--grid")}}
       }
-    });
-    const yoyV = yoyLabel(rawVT), yoyM = yoyLabel(rawMT);
-    yoyVisaEl.innerHTML = yoyHtml(yoyV, "Visa YoY");
-    yoyMcEl.innerHTML   = yoyHtml(yoyM, "MC YoY");
-  } else if (txnVigTktTab === "vig") {
-    const rawVV = last.map(p => map[p]?.VISA?.vigentes||0);
-    const rawMV = last.map(p => map[p]?.MASTERCARD?.vigentes||0);
-    const scV = chartScale([...rawVV, ...rawMV], "count");
-    mkChart("txnVigTktChart", {
-      type: "line",
-      data: { labels, datasets: [
-        {label:"Visa",       data:rawVV.map(v=>+(v/scV.div).toFixed(2)), borderColor:VISA, backgroundColor:"transparent", fill:false, pointRadius:0, tension:0, borderWidth:2},
-        {label:"Mastercard", data:rawMV.map(v=>+(v/scV.div).toFixed(2)), borderColor:MC,   backgroundColor:"transparent", fill:false, pointRadius:0, tension:0, borderWidth:2},
-      ]},
-      options: {
-        responsive:true, maintainAspectRatio:false,
-        layout:{padding:{top:10,right:10,bottom:2,left:2}},
-        interaction:{mode:"index",intersect:false},
-        plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{
-          label: c => `${c.dataset.label}: ${fmtAx(c.parsed.y,2)}${scV.sfx} tarjetas`
-        }}},
-        scales:{
-          x:{ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:20,font:{size:9}},grid:{display:false}},
-          y:{grace:"8%",title:axTitle(scV.unit ? "tarjetas, "+scV.unit : "tarjetas"),ticks:{callback:v=>fmtAx(v)+scV.sfx,font:{size:9}},grid:{color:cv("--grid")}}
-        }
-      }
-    });
-    const yoyVV = yoyLabel(rawVV), yoyMV = yoyLabel(rawMV);
-    yoyVisaEl.innerHTML = yoyHtml(yoyVV, "Visa YoY");
-    yoyMcEl.innerHTML   = yoyHtml(yoyMV, "MC YoY");
-  } else if (txnVigTktTab === "tkt") {
-    yoyVisaEl.innerHTML = ""; yoyMcEl.innerHTML = "";
-    const rawVT = last.map(p => { const d=map[p]?.VISA||{}; return d.num_nal>0 ? Math.round(d.mto_nal/d.num_nal/1000) : null; });
-    const rawMT = last.map(p => { const d=map[p]?.MASTERCARD||{}; return d.num_nal>0 ? Math.round(d.mto_nal/d.num_nal/1000) : null; });
-    mkChart("txnVigTktChart", {
-      type:"line",
-      data:{labels, datasets:[
-        {label:"Visa",       data:rawVT, borderColor:VISA, backgroundColor:"transparent", fill:false, pointRadius:0, tension:0, borderWidth:2, spanGaps:true},
-        {label:"Mastercard", data:rawMT, borderColor:MC,   backgroundColor:"transparent", fill:false, pointRadius:0, tension:0, borderWidth:2, spanGaps:true},
-      ]},
-      options: {
-        responsive:true, maintainAspectRatio:false,
-        layout:{padding:{top:10,right:10,bottom:2,left:2}},
-        interaction:{mode:"index",intersect:false},
-        plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y != null ? fmtCOP(c.parsed.y*1000) : "—"}`}}},
-        scales:{
-          x:{ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:20,font:{size:9}},grid:{display:false}},
-          y:{grace:"8%",title:axTitle("COP por transacción"),ticks:{callback:v=>fmtCOP(v*1000),font:{size:9}},grid:{color:cv("--grid")}}
-        }
-      }
-    });
-  } else if (txnVigTktTab === "ext") {
-    yoyVisaEl.innerHTML = ""; yoyMcEl.innerHTML = "";
-    // Reconstruye el mapa desde RAW filtrado por banco/franq para respetar
-    // esos filtros igual que el resto de esta función (map/periods vienen de
-    // renderAll y ya reflejan currentView, pero no banco/franq).
-    const bs = getPillVals("banco");
-    const fs = getPillVals("franq");
-    let rowsB = bs ? RAW.filter(r=>bs.includes(r.ENTIDAD)) : RAW;
-    if (fs) rowsB = rowsB.filter(r=>fs.includes(r.FRANQUICIA));
-    const {map:mB, periods:pB} = buildPeriod(rowsB, currentView);
-    if (currentTipo !== "credito") {
-      if (CHARTS["txnVigTktChart"]) { CHARTS["txnVigTktChart"].destroy(); delete CHARTS["txnVigTktChart"]; }
-      const ctx = document.getElementById("txnVigTktChart")?.getContext("2d");
-      if (ctx) ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-      document.getElementById("txnvigtkt-sub").textContent = "Solo disponible en modo Crédito";
-      return;
     }
-    const lastExt = viewPeriods(pB).length>0 ? viewPeriods(pB) : pB.slice(-24);
-    const labelsExt = lastExt.map(p=>p.length>=7?p.slice(0,7):p);
-    const FRANQ_C2 = {"VISA":VISA,"MASTERCARD":MC,"DINERS":"#004B87","AMERICAN EXPRESS":"#007BC1","OTRAS TARJETAS DE CREDITO":"#9CA3AF"};
-    const FRANQ_L2 = {"VISA":"Visa","MASTERCARD":"Mastercard","DINERS":"Diners","AMERICAN EXPRESS":"Amex","OTRAS TARJETAS DE CREDITO":"Otras"};
-    const activeFranqs2 = Object.keys(FRANQ_C2).filter(f=>
-      lastExt.some(p=>{ const d=mB[p]?.[f]||{}; return d.mto_tot>0 && d.mto_ext>0; })
-    );
-    if (!activeFranqs2.length) {
-      if (CHARTS["txnVigTktChart"]) { CHARTS["txnVigTktChart"].destroy(); delete CHARTS["txnVigTktChart"]; }
-      return;
-    }
-    const datasetsExt = activeFranqs2.map(f=>({
-      label: FRANQ_L2[f]||f,
-      data: lastExt.map(p=>{const d=mB[p]?.[f]||{}; return d.mto_tot>0?+(d.mto_ext/d.mto_tot*100).toFixed(2):null;}),
-      borderColor: FRANQ_C2[f], fill:false, tension:0, pointRadius:3, borderWidth:2.5, spanGaps:true
-    }));
-    mkChart("txnVigTktChart",{
-      type:"line",
-      data:{labels:labelsExt, datasets:datasetsExt},
-      options:{
-        responsive:true, maintainAspectRatio:false,
-        interaction:{mode:"index",intersect:false},
-        plugins:{
-          legend:{display:activeFranqs2.length>1,labels:{font:{size:9},boxWidth:10,padding:8}},
-          tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${(c.parsed.y||0).toFixed(2)}% exterior`}}
-        },
-        scales:{
-          x:{ticks:{font:{size:9},maxRotation:45},grid:{color:cv("--grid")}},
-          y:{min:0,ticks:{callback:v=>v.toFixed(1)+"%",font:{size:9}},grid:{color:cv("--grid")}}
-        },
-        animation:{duration:300}
-      }
-    });
-  }
+  });
+  // Chips: crecimiento YoY del último período (en Adquisición: tarjetas netas del último período)
+  const lag = currentView === "anual" ? 1 : 12;
+  const yoy = a => { const n = a.length; if (n <= lag) return null; const c = a[n-1], p = a[n-1-lag]; return (c && p) ? (c/p-1)*100 : null; };
+  const chipH = (v, pre) => v == null ? "" : `${pre}: <span class="chip ${v>0?"chip-up":v<0?"chip-down":"chip-neu"}">${v>0?"+":""}${fmtNum(v,1)}%</span>`;
+  const netH = (v, pre) => v == null ? "" : `${pre}: <span class="chip ${v>0?"chip-up":v<0?"chip-down":"chip-neu"}">${v>0?"+":""}${fmtCnt(v)}</span>`;
+  const eV = document.getElementById("txnvigtkt-yoy-visa"), eM = document.getElementById("txnvigtkt-yoy-mc");
+  if (t === "adq") { eV.innerHTML = netH(rV[rV.length-1], "Visa"); eM.innerHTML = netH(rM[rM.length-1], "MC"); }
+  else { eV.innerHTML = chipH(yoy(rV), "Visa YoY"); eM.innerHTML = chipH(yoy(rM), "MC YoY"); }
 }
 
 // ── Contribución ──────────────────────────────────────────────────────────────
@@ -3841,14 +3749,15 @@ function renderContrib(map, ultimo, penult) {
     const ch = Math.abs(diff)<0.05
       ? `<span class="chip chip-neu">~0pp</span>`
       : diff>0
-        ? `<span class="chip chip-up">+${diff.toFixed(1)}pp</span>`
-        : `<span class="chip chip-down">${diff.toFixed(1)}pp</span>`;
-    html += `<div style="margin-bottom:11px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-        <span style="font-size:11px;color:var(--muted)">${f}</span>
-        <span style="font-size:11px">${ch} <strong>${curr.toFixed(1)}%</strong></span>
+        ? `<span class="chip chip-up">+${fmtNum(diff,1)} pp</span>`
+        : `<span class="chip chip-down">${fmtNum(diff,1)} pp</span>`;
+    const fnm = {VISA:"Visa", MASTERCARD:"Mastercard", "AMERICAN EXPRESS":"Amex", DINERS:"Diners", "OTRAS TARJETAS DE CREDITO":"Otras"}[f] || f;
+    html += `<div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+        <span style="font-size:11px;color:var(--muted)">${fnm}</span>
+        <span style="font-size:11px">${ch} <strong>${fmtNum(curr,1)}%</strong></span>
       </div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${bw}%;background:${bc}"></div></div>
+      <div class="bar-bg" style="height:5px"><div class="bar-fill" style="height:5px;width:${bw}%;background:${bc}"></div></div>
     </div>`;
   }
   document.getElementById("contrib-body").innerHTML = html;
@@ -4315,14 +4224,14 @@ function renderContribBancos(rows, ultimo, penult) {
       const bw = Math.min(Math.abs(e.diff)*40, 100);
       const bc = e.diff >= 0 ? color : "#D0D5DD";
       const ch = Math.abs(e.diff)<0.005
-        ? `<span class="chip chip-neu">~0pp</span>`
+        ? `<span class="chip chip-neu">~0 pp</span>`
         : e.diff>0
-          ? `<span class="chip chip-up">+${e.diff.toFixed(2)}pp</span>`
-          : `<span class="chip chip-down">${e.diff.toFixed(2)}pp</span>`;
+          ? `<span class="chip chip-up">+${fmtNum(e.diff,1)} pp</span>`
+          : `<span class="chip chip-down">${fmtNum(e.diff,1)} pp</span>`;
       html += `<div style="margin-bottom:9px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
           <span style="font-size:11px;color:var(--muted);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.bank}</span>
-          <span style="font-size:11px;white-space:nowrap">${ch} <strong>${e.curr.toFixed(2)}%</strong></span>
+          <span style="font-size:11px;white-space:nowrap">${ch} <strong>${fmtNum(e.curr,1)}%</strong></span>
         </div>
         <div class="bar-bg"><div class="bar-fill" style="width:${bw}%;background:${bc}"></div></div>
       </div>`;
@@ -4343,8 +4252,8 @@ function renderContribBancos(rows, ultimo, penult) {
         <span style="font-size:14px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px">${franqMsU.toFixed(1)}% ${fch}</span>
       </div>`;
     const bodyHtml = html || '<em style="color:var(--faint);font-size:11px">Sin variación en el período</em>';
-    document.getElementById(elId).innerHTML = headerHtml + bodyHtml;
-    document.getElementById(subId).textContent = `Δ pp YoY: ${ultimo} vs ${penult}`;
+    document.getElementById(elId).innerHTML = bodyHtml;
+    { const se = document.getElementById(subId); (se.querySelector(".sub-base") || se).textContent = `Δ pp YoY: ${ultimo} vs ${penult}`; }
     if (waterfallId) renderContribWaterfall(waterfallId, franq, color, franqMsP, top, franqMsU, ultimo, penult);
   }
 
@@ -4411,15 +4320,15 @@ function renderContribWaterfall(canvasId, franq, color, startVal, top, endVal, u
           title: c => c[0].label,
           label: c => {
             const isEdge = c.dataIndex===0 || c.dataIndex===cats.length-1;
-            if (isEdge) return `MS: ${c.raw[1].toFixed(2)}%`;
+            if (isEdge) return `MS: ${fmtNum(c.raw[1],1)}%`;
             const e = top[c.dataIndex-1];
-            return `${e.diff>=0?"+":""}${e.diff.toFixed(2)}pp vs ${penult}`;
+            return `${e.diff>=0?"+":""}${fmtNum(e.diff,1)} pp vs ${penult}`;
           }
         }}
       },
       scales:{
         x:{ ticks:{font:{size:8.5},maxRotation:90,minRotation:90,autoSkip:false}, grid:{display:false} },
-        y:{ min:axisMin, max:axisMax, ticks:{callback:v=>v.toFixed(2)+"%",font:{size:9}}, grid:{color:cv("--grid")} }
+        y:{ min:axisMin, max:axisMax, display:false, grid:{display:false} }
       },
       animation:{duration:300}
     },
@@ -4437,7 +4346,7 @@ function renderContribWaterfall(canvasId, franq, color, startVal, top, endVal, u
         bars.forEach((b,i)=>{
           const isEdge = i===0 || i===bars.length-1;
           const top2 = y.getPixelForValue(Math.max(b[0],b[1]));
-          const txt = isEdge ? b[1].toFixed(2)+"%" : (top[i-1].diff>=0?"+":"")+top[i-1].diff.toFixed(2)+"pp";
+          const txt = isEdge ? fmtNum(b[1],1)+"%" : (top[i-1].diff>=0?"+":"")+fmtNum(top[i-1].diff,1);
           ctx.fillStyle = isEdge ? cv("--text") : (top[i-1].diff>=0 ? color : "#98A2B3");
           ctx.save();
           ctx.translate(meta.data[i].x, top2-6);
@@ -4554,10 +4463,12 @@ function renderSnap(map, periods, rawMonthlyMap, rawAnnualMap) {
     ];
     health[f] = {churn, util, mora, tasa};
     html += `<div class="snap-card" style="border-top:4px solid ${C[f]}">
-      <div style="display:flex;align-items:center;min-height:40px;margin-bottom:4px">${f==="VISA"?`<span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:20px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:20px"></span>`:`<span class="flogo"><img class="lt" src="assets/mc-logo.png" alt="Mastercard" style="height:40px"><img class="dk" src="assets/mc-logo-dark.png" alt="Mastercard" style="height:40px"></span>`}</div>
-      <div class="snap-ms" style="color:${C[f]}">${ms.toFixed(1)}%</div>
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-        ${chipMs}<span class="snap-sub">market share — YoY${yoyLabel}</span>
+      <div class="snap-head">
+        <div class="snap-logo">${f==="VISA"?`<span class="flogo"><img class="lt" src="assets/visa-logo-blue.png" alt="Visa" style="height:40px"><img class="dk" src="assets/visa-logo-white.png" alt="Visa" style="height:40px"></span>`:`<span class="flogo"><img class="lt" src="assets/mc-logo.png" alt="Mastercard" style="height:72px"><img class="dk" src="assets/mc-logo-dark.png" alt="Mastercard" style="height:72px"></span>`}</div>
+        <div class="snap-msbox">
+          <div class="snap-ms" style="color:${C[f]}">${fmtNum(ms,1)}%</div>
+          <div class="snap-msdelta">${chipMs}<span class="snap-sub">market share · YoY${yoyLabel}</span></div>
+        </div>
       </div>
       <div class="snap-div"></div>
       <table class="snap-tbl">
