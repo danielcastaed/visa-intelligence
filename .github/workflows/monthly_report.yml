@@ -3,6 +3,7 @@ name: Monthly Market Intelligence Report
 on:
   schedule:
     - cron: "0 13 * * 2"  # Todos los martes 13:00 UTC (8:00 AM Colombia) — el gate deja pasar SOLO el primer martes del mes
+    - cron: "0 13 18 * *" # Día 18 de cada mes 13:00 UTC — la SFC suele publicar el corte hacia el 17
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,7 +26,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      # ── GATE: solo continuar si es el PRIMER martes del mes ────────────────────
+      # ── GATE: solo continuar si es el PRIMER martes del mes o el día 18 ────────────────────
       # (o si se dispara manualmente con workflow_dispatch). El resultado se expone
       # como output y cada step pesado lo consulta con `if:`. Un `exit 0` NO habría
       # frenado el job — por eso antes el reporte salía todos los martes.
@@ -37,6 +38,9 @@ jobs:
           # El primer martes es el único martes cuyo día del mes está entre 1 y 7.
           if [ "$DOW" -eq 2 ] && [ "$DOM" -ge 1 ] && [ "$DOM" -le 7 ]; then
             echo "Primer martes del mes confirmado (día $DOM). Continuando."
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          elif [ "$DOM" -eq 18 ]; then
+            echo "Día 18: corrida para capturar la publicación de mitad de mes de la SFC. Continuando."
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           else
             echo "No es el primer martes (día del mes=$DOM, día semana=$DOW). Se omite."
