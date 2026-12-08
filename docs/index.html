@@ -34,7 +34,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --visa:#182690; --visa-light:#E8EAF6;
-  --mc:#EB001B;   --mc-light:#FDE6E8;
+  --mc:#C8001A;   --mc-light:#FBE5E7;
   --amex:#8E9296; --amex-light:#F0F1F2;
   --diners:#334155;
   --bg:#F7F8FA; --card:#FFFFFF; --border:#E4E7EC;
@@ -924,7 +924,7 @@ function asstAnswer(question) {
 
 
 let VISA  = "#182690";
-let MC    = "#EB001B";
+let MC    = "#C8001A";
 let AMEX  = "#8E9296";
 let DINERS= "#334155";
 let CREDITO_C = "#6941C6";
@@ -937,7 +937,7 @@ const C = {VISA, MASTERCARD: MC, "AMERICAN EXPRESS": AMEX, DINERS, "OTRAS TARJET
 // Los colores de franquicia se redefinen por tema (el azul Visa oscuro no se lee
 // sobre fondo oscuro). Los charts se vuelven a dibujar con renderAll().
 const THEMES = {
-  light: {VISA:"#182690", MC:"#EB001B", AMEX:"#8E9296", DINERS:"#334155", CREDITO:"#6941C6", DEBITO:"#F79009", NATURAL:"#0E9384", JURIDICA:"#B54708"},
+  light: {VISA:"#182690", MC:"#C8001A", AMEX:"#8E9296", DINERS:"#334155", CREDITO:"#6941C6", DEBITO:"#F79009", NATURAL:"#0E9384", JURIDICA:"#B54708"},
   dark:  {VISA:"#6B80F7", MC:"#FF4D5E", AMEX:"#A3A9B0", DINERS:"#94A3B8", CREDITO:"#9E77ED", DEBITO:"#FDB022", NATURAL:"#2ED3B7", JURIDICA:"#F79009"},
 };
 const ICON_MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -4182,7 +4182,7 @@ function renderContribBancos(rows, ultimo, penult) {
         ? `<span class="chip chip-up">+${franqDiff.toFixed(1)}pp</span>`
         : `<span class="chip chip-down">${franqDiff.toFixed(1)}pp</span>`;
     const headerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;margin-bottom:11px;border-bottom:2px solid ${color}">
-        <span style="font-size:14px;font-weight:800;color:${color}">${franq}</span>
+        <span style="font-size:11px;font-weight:600;color:var(--muted)">Market share total</span>
         <span style="font-size:14px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px">${franqMsU.toFixed(1)}% ${fch}</span>
       </div>`;
     const bodyHtml = html || '<em style="color:var(--faint);font-size:11px">Sin variación en el período</em>';
