@@ -42,7 +42,7 @@
   --red:#B42318;   --red-bg:#FEF3F2;
   --credito:#6941C6; --debito:#F79009;
   --natural:#0E9384; --juridica:#B54708;
-  --visa-font:"Visa Dialect","Helvetica Neue",Arial,sans-serif;
+  --visa-font:"Visa Sans","VisaSans","Visa Dialect","Helvetica Neue",Arial,sans-serif;
   --grid:#F2F4F7; --card-bg:var(--card);
   --pos:#1B5E20; --pos-bg:#EAF6EE; --neg:#CC2200; --neg-bg:#FDEDEC;
   color-scheme:light;
@@ -80,6 +80,11 @@ body{font-family:var(--visa-font);background:var(--bg);color:var(--text);font-si
 .banner-eyebrow{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:4px}
 .banner-title{font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-.2px;line-height:1.2}
 .banner-title .accent{color:#F7A600;font-weight:400}
+.banner-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:9px}
+.brand-visa{height:19px;width:auto;display:block}
+.brand-flag{height:20px;width:20px;border-radius:50%;display:block;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+button,input,select,textarea{font-family:inherit}
 .banner-sub{display:none}
 .banner-right{display:none}
 .banner-date{display:none}
@@ -237,7 +242,7 @@ button.tab:disabled:hover{border-color:var(--border)}
 <div class="banner">
   <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"></button>
   <div class="banner-eyebrow">Market Intelligence Report &nbsp;&middot;&nbsp; 2026-09</div>
-  <div class="banner-title">Visa Colombia &nbsp;<span class="accent">&mdash;</span>&nbsp; Market Intelligence</div>
+  <div class="banner-title"><span class="brand"><img class="brand-visa" src="assets/visa-logo-white.png" alt="Visa"><img class="brand-flag" src="assets/flag-co.png" alt="Colombia"></span><span class="accent">&mdash;</span> Market Intelligence</div>
   <div style="font-size:11px;color:#A0AAC0;margin-top:4px;letter-spacing:.03em">Elaborado por Daniel Casta&ntilde;eda &nbsp;&middot;&nbsp; Business Development</div>
   <div class="banner-links"><a class="resumen-link" href="resumen.html" title="Resumen animado: historia, a&ntilde;o a la fecha y mes">Resumen animado &#8599;</a><a class="resumen-link" href="proyecciones.html" title="Posiciones por emisor y proyecci&oacute;n a 5 a&ntilde;os">Proyecciones &#8599;</a></div>
 </div>
@@ -936,6 +941,7 @@ function applyTheme(name, rerender) {
   CREDITO_C = t.CREDITO; DEBITO_C = t.DEBITO; NATURAL_C = t.NATURAL; JURIDICA_C = t.JURIDICA;
   C.VISA = VISA; C.MASTERCARD = MC; C["AMERICAN EXPRESS"] = AMEX; C.DINERS = DINERS;
   Chart.defaults.color = cv("--muted");
+  Chart.defaults.font.family = cv("--visa-font");
   Chart.defaults.borderColor = cv("--border");
   const btn = document.getElementById("theme-btn");
   if (btn) {

@@ -15,7 +15,7 @@
   --green:#027A48; --green-bg:#ECFDF3;
   --red:#B42318;   --red-bg:#FEF3F2;
   --gold:#F7A600;
-  --visa-font:"Visa Dialect","Helvetica Neue",Arial,sans-serif;
+  --visa-font:"Visa Sans","VisaSans","Visa Dialect","Helvetica Neue",Arial,sans-serif;
   --grid:#F2F4F7;
   /* alias usados por el script */
   --ink:var(--text); --sub:var(--muted); --line:var(--border); --panel:var(--grid); --oth:#D0D5DD; --alert:var(--red); --up:var(--green);
@@ -40,9 +40,16 @@ body{font-family:var(--visa-font);background:var(--bg);color:var(--text);font-si
 .banner-eyebrow{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:4px}
 .banner-title{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1.2}
 .banner-title .accent{color:#F7A600;font-weight:400}
+.banner-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:9px}
+.brand-visa{height:19px;width:auto;display:block}
+.brand-flag{height:20px;width:20px;border-radius:50%;display:block;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+button,input,select,textarea{font-family:inherit}
 .banner-by{font-size:11px;color:#A0AAC0;margin-top:4px;letter-spacing:.03em}
-.resumen-link{display:inline-block;margin-top:10px;margin-right:4px;font-size:11px;font-weight:700;letter-spacing:.02em;color:#fff;text-decoration:none;padding:5px 12px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(255,255,255,.08)}
-.resumen-link:hover{background:rgba(255,255,255,.2)}
+.banner-links{position:absolute;top:20px;right:72px;display:flex;gap:16px}
+.resumen-link{font-size:10.5px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.62);text-decoration:none;white-space:nowrap}
+.resumen-link:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:720px){.banner-links{position:static;margin-top:8px;gap:14px}}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .filter-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
@@ -124,10 +131,9 @@ footer a{color:var(--visa)}
 <div class="banner">
   <button class="theme-btn" id="theme-btn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"></button>
   <div class="banner-eyebrow" id="eyebrow">Market Intelligence Report</div>
-  <div class="banner-title" id="h1">Visa Colombia &nbsp;<span class="accent">&mdash;</span>&nbsp; Posiciones y proyecci&oacute;n a 2031</div>
+  <div class="banner-title" id="h1"><span class="brand"><img class="brand-visa" src="assets/visa-logo-white.png" alt="Visa"><img class="brand-flag" src="assets/flag-co.png" alt="Colombia"></span><span class="accent">&mdash;</span> Posiciones y proyecci&oacute;n a 2031</div>
   <div class="banner-by">Elaborado por Daniel Casta&ntilde;eda &nbsp;&middot;&nbsp; Business Development</div>
-  <a class="resumen-link" href="index.html">&#9664; Volver al dashboard</a>
-  <a class="resumen-link" href="resumen.html">&#9654; Resumen animado</a>
+  <div class="banner-links"><a class="resumen-link" href="index.html">&#8592; Dashboard</a><a class="resumen-link" href="resumen.html">Resumen animado &#8599;</a></div>
 </div>
 
 <div class="filters">
