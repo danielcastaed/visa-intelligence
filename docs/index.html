@@ -1649,9 +1649,9 @@ function renderTakeaways() {
         // 1) ¿El cambio de cada marca depende de un solo emisor?
         const dMt = ms(u,"MASTERCARD")-ms(p,"MASTERCARD"), dVt = ms(u,"VISA")-ms(p,"VISA");
         if (mT && mT[1] > 0.2 && dMt - mT[1] < -0.05)
-          EX.push(`Sin ${fmtBank(mT[0])}, Mastercard habría perdido ${ppT(dMt - mT[1]).replace("−","")} en vez de ${dMt >= 0 ? "ganar" : "perder"} ${ppT(Math.abs(dMt)).replace("+","")}: su avance depende de un solo emisor.`);
+          EX.push(`${fmtBank(mT[0])} aporta ${ppT(mT[1])} a Mastercard, mientras el resto de sus emisores le resta ${ppT(dMt - mT[1])}: el avance de la marca se concentra en un solo emisor.`);
         else if (vB && vB[1] < -0.2 && dVt - vB[1] > 0.05)
-          EX.push(`Sin la caída de ${fmtBank(vB[0])} (${ppT(vB[1])}), Visa habría ganado participación (${ppT(dVt - vB[1])}).`);
+          EX.push(`${fmtBank(vB[0])} le resta ${ppT(vB[1])} a Visa, mientras el resto de sus emisores le suma ${ppT(dVt - vB[1])}: la caída de la marca se concentra en un solo emisor.`);
         else if (vT && vT[1] > 0.1)
           EX.push(`${fmtBank(vT[0])} es el emisor que más le suma a Visa (${ppT(vT[1])}); ${fmtBank(mT[0])} el que más le suma a Mastercard (${ppT(mT[1])}).`); }
       tkSet("tk-contrib-visa", hasV && MK[p] ? upDown(delta("VISA")) : "");
