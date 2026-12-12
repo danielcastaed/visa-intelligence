@@ -1653,7 +1653,7 @@ function renderTakeaways() {
         else if (vB && vB[1] < -0.2 && dVt - vB[1] > 0.05)
           EX.push(`${fmtBank(vB[0])} le resta ${ppT(vB[1])} a Visa, mientras el resto de sus emisores le suma ${ppT(dVt - vB[1])}: la caída de la marca se concentra en un solo emisor.`);
         else if (vT && vT[1] > 0.1)
-          EX.push(`${fmtBank(vT[0])} es el emisor que más le suma a Visa (${ppT(vT[1])}); ${fmtBank(mT[0])} el que más le suma a Mastercard (${ppT(mT[1])}).`); }
+          EX.push(`${fmtBank(vT[0])} le suma ${ppT(vT[1])} a Visa, mientras ${fmtBank(mT[0])} le suma ${ppT(mT[1])} a Mastercard: son los emisores que más mueven cada marca.`); }
       tkSet("tk-contrib-visa", hasV && MK[p] ? upDown(delta("VISA")) : "");
       tkSet("tk-contrib-mc", hasM && MK[p] ? upDown(delta("MASTERCARD")) : "");
       if (MK[p]) {
@@ -1664,8 +1664,8 @@ function renderTakeaways() {
       const top1 = f => { const t = banks.reduce((s,b) => s+bv(u,b,f), 0); if (!t) return null; const b = banks.slice().sort((x,y) => bv(u,y,f)-bv(u,x,f))[0]; return [b, bv(u,b,f)/t*100]; };
       const tv = top1("VISA"), tm = top1("MASTERCARD");
       if (tv && tm) EX.push(tm[1] > tv[1]
-        ? `Mastercard depende de ${fmtBank(tm[0])} para el ${fmtNum(tm[1],0)}% de su volumen; en Visa el emisor #1 (${fmtBank(tv[0])}) pesa ${fmtNum(tv[1],0)}%.`
-        : `Visa depende de ${fmtBank(tv[0])} para el ${fmtNum(tv[1],0)}% de su volumen; en Mastercard el emisor #1 (${fmtBank(tm[0])}) pesa ${fmtNum(tm[1],0)}%.`);
+        ? `${fmtBank(tm[0])} representa el ${fmtNum(tm[1],0)}% del volumen de Mastercard, mientras en Visa el emisor #1 (${fmtBank(tv[0])}) pesa ${fmtNum(tv[1],0)}%: Mastercard está más concentrada en un emisor.`
+        : `${fmtBank(tv[0])} representa el ${fmtNum(tv[1],0)}% del volumen de Visa, mientras en Mastercard el emisor #1 (${fmtBank(tm[0])}) pesa ${fmtNum(tm[1],0)}%: Visa está más concentrada en un emisor.`);
       tkSet("tk-hhi", (tv && tm) ? `Emisor #1: ${fmtBank(tv[0])} ${fmtNum(tv[1])}% de Visa · ${fmtBank(tm[0])} ${fmtNum(tm[1])}% de Mastercard` : "");
     } else ["tk-bancos","tk-contrib-visa","tk-contrib-mc","tk-heat","tk-hhi"].forEach(i => tkSet(i, ""));
     const vig = (k,f) => fm[k]?.[f]?.vigentes || 0;
@@ -1679,11 +1679,11 @@ function renderTakeaways() {
       const gVv = gr("VISA", d => d.vigentes||0), gVf = gr("VISA", d => d.mto_tot);
       const tk = f => val(u,f,d => { const n = (d.num_nal||0)+(d.num_ext||0); return n ? d.mto_tot/n : null; });
       if (gVv != null && gVf != null && gVv - gVf > 1)
-        EX.push(`Visa crece más en tarjetas (${pcT(gVv)}) que en facturación (${pcT(gVf)}): las tarjetas nuevas aún gastan por debajo del promedio.`);
+        EX.push(`Las tarjetas Visa crecen ${pcT(gVv)}, mientras su facturación crece ${pcT(gVf)}: las tarjetas nuevas aún gastan por debajo del promedio.`);
       else if (gVv != null && gVf != null && gVf - gVv > 1)
-        EX.push(`Visa factura más rápido (${pcT(gVf)}) de lo que suma tarjetas (${pcT(gVv)}): sube el gasto por tarjeta.`);
+        EX.push(`La facturación de Visa crece ${pcT(gVf)}, mientras sus tarjetas crecen ${pcT(gVv)}: sube el gasto por tarjeta.`);
       else if (tk("VISA") && tk("MASTERCARD"))
-        EX.push(`El ticket promedio de Visa (${fmtCOP(tk("VISA"))}) es ${pcT((tk("VISA")/tk("MASTERCARD")-1)*100).replace("+","")} ${tk("VISA") >= tk("MASTERCARD") ? "mayor" : "menor"} que el de Mastercard.`);
+        EX.push(`El ticket promedio de Visa es ${fmtCOP(tk("VISA"))}, mientras el de Mastercard es ${fmtCOP(tk("MASTERCARD"))}: Visa está ${pcT(Math.abs((tk("VISA")/tk("MASTERCARD")-1)*100)).replace("+","")} ${tk("VISA") >= tk("MASTERCARD") ? "por encima" : "por debajo"}.`);
     }
     { const ul = document.getElementById("exec-summary"); if (ul) ul.innerHTML = EX.slice(0,3).map(t => `<li>${t}</li>`).join(""); }
   } catch (e) { console.warn("takeaways", e); ids.forEach(i => tkSet(i, "")); }
