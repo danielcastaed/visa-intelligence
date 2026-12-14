@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from generate_resumen import Datos, cargar  # noqa: E402
+from generate_resumen import Datos, cargar, pasos_waterfall  # noqa: E402
 
 
 def r1(x):
@@ -36,11 +36,19 @@ def main(src, dst):
         monthly.append({"m": x, "visa": r1(t["VISA"]), "mc": r1(t["MASTERCARD"]),
                         "credit": r1(c["VISA"]), "debit": r1(dd["VISA"])})
 
+    def bridge(f):
+        a, b = d.cuota(ytd)[f], d.cuota(ytd_prev)[f]
+        steps, _, _ = pasos_waterfall(d.aportes(ytd_prev, ytd, f), a - b, 3)
+        return {"start": round(b, 2), "end": round(a, 2),
+                "steps": [{"name": s["name"], "val": round(s["val"], 2)} for s in steps]}
+
     out = {
         "cut": last,
         "period": f"{y}-01..{last}",
         "total": scope("T"), "credit": scope("C"), "debit": scope("D"),
         "monthly": monthly,
+        "years": [y - 1, y],
+        "waterfall": {"visa": bridge("VISA"), "mc": bridge("MASTERCARD")},
         "url": "https://danielcastaed.github.io/visa-intelligence/",
     }
     Path(dst).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
